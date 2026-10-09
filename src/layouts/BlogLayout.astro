@@ -30,3 +30,56 @@ const canonicalUrl = new URL(slug, siteConfig.url).toString();
     <Comments slug={slug} />
   </div>
 </BaseLayout>
+
+<script>
+  const mermaidBlocks = Array.from(
+    document.querySelectorAll<HTMLPreElement>('pre[data-language="mermaid"]'),
+  );
+
+  if (mermaidBlocks.length > 0) {
+    const { default: mermaid } = await import("mermaid");
+    const diagrams = mermaidBlocks.map((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid-diagram";
+      container.dataset.source = block.textContent ?? "";
+      block.replaceWith(container);
+      return container;
+    });
+
+    let renderedTheme = "";
+    let rendering = false;
+
+    const renderDiagrams = async () => {
+      const theme = document.documentElement.classList.contains("dark")
+        ? "dark"
+        : "default";
+      if (rendering || theme === renderedTheme) return;
+
+      rendering = true;
+      renderedTheme = theme;
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme,
+      });
+
+      for (const diagram of diagrams) {
+        diagram.removeAttribute("data-processed");
+        diagram.textContent = diagram.dataset.source ?? "";
+      }
+
+      try {
+        await mermaid.run({ nodes: diagrams, suppressErrors: false });
+      } finally {
+        rendering = false;
+      }
+    };
+
+    await renderDiagrams();
+
+    new MutationObserver(() => void renderDiagrams()).observe(
+      document.documentElement,
+      { attributes: true, attributeFilter: ["class"] },
+    );
+  }
+</script>

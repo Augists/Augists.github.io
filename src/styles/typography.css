@@ -159,6 +159,12 @@
     .astro-code code {
       @apply bg-inherit p-0 font-medium;
     }
+    .mermaid-diagram {
+      @apply my-8 flex w-full justify-center overflow-x-auto rounded-lg bg-white p-4 dark:bg-zinc-900;
+    }
+    .mermaid-diagram svg {
+      @apply h-auto max-w-full;
+    }
     code {
       @apply bg-foreground/13 dark:bg-foreground/18 text-foreground rounded-lg px-2 py-0.5 font-mono text-base leading-relaxed opacity-90;
     }
