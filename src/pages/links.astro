@@ -1,6 +1,23 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { friendLinks, siteConfig } from "../config/site";
+
+const parseHost = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+};
+
+const enriched = friendLinks.map((link) => ({
+  ...link,
+  host: parseHost(link.url),
+  isOrg: link.url.includes("github.com/"),
+}));
+
+const friends = enriched.filter((l) => !l.isOrg);
+const orgs = enriched.filter((l) => l.isOrg);
 ---
 
 <BaseLayout
@@ -9,35 +26,45 @@ import { friendLinks, siteConfig } from "../config/site";
   author={siteConfig.author}
   url={`${siteConfig.url}/links`}
 >
-  <div class="center">
-    <h1 class="heading">友链</h1>
-    {
-      friendLinks.length ? (
-        <ul class="grid list-none grid-cols-1 gap-3 px-0 sm:grid-cols-2 lg:grid-cols-3">
-          {friendLinks.map((link) => {
-            const hostname = (() => {
-              try {
-                return new URL(link.url).hostname.replace(/^www\./, "");
-              } catch {
-                return "";
-              }
-            })();
+  <header class="editorial-rule border-b-[1.5px] pb-7 mb-9">
+    <div class="editorial-kicker mb-2">NETWORK &amp; BLOGROLL</div>
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <h1 class="editorial-h1">
+        BLOGROLL <span class="text-accent">/ 友链</span>
+      </h1>
+      <span class="font-mono text-xs text-muted">
+        {friendLinks.length} LINKS
+      </span>
+    </div>
+    <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+      朋友们的独立博客，以及参与和关注的实验室与开源组织。欢迎通过页脚邮箱或 Telegram 交换友链。
+    </p>
+  </header>
 
-            return (
-              <li class="ring-foreground/25 hover:ring-accent animation h-full rounded-xl border border-foreground/10 bg-foreground/3 p-3 ring-1 hover:bg-foreground/5">
-                <a
-                  class="group flex h-full items-start gap-3"
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <div class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-foreground/10 bg-foreground/8 text-lg font-semibold leading-none select-none">
+  {
+    friends.length > 0 && (
+      <section class="mb-12">
+        <div class="mb-5 flex items-baseline justify-between">
+          <h2 class="editorial-h2">FRIENDS / 朋友们</h2>
+          <span class="font-mono text-xs text-muted">{friends.length} SITES</span>
+        </div>
+        <ul class="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          {friends.map((link) => (
+            <li>
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cover-card group flex h-full flex-col justify-between gap-4 p-5"
+              >
+                <div class="flex items-start gap-3.5">
+                  <div class="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line-soft bg-surface-subtle font-display text-sm font-bold text-accent select-none">
                     {link.name[0].toUpperCase()}
                     {link.avatar && (
                       <img
                         src={link.avatar}
                         alt=""
-                        class="absolute inset-0 h-full w-full rounded-full object-cover"
+                        class="absolute inset-0 size-full object-cover"
                         loading="lazy"
                         decoding="async"
                         referrerpolicy="no-referrer"
@@ -46,30 +73,77 @@ import { friendLinks, siteConfig } from "../config/site";
                     )}
                   </div>
                   <div class="min-w-0">
-                    <p class="group-hover:text-accent animation truncate text-base font-semibold">
+                    <div class="editorial-kicker truncate text-[0.68rem]">
+                      {link.host} ↗
+                    </div>
+                    <h3 class="mt-1 truncate font-display text-base font-bold text-foreground transition-colors group-hover:text-accent">
                       {link.name}
-                    </p>
-                    {hostname ? (
-                      <p class="font-mono text-xs text-foreground/55">
-                        {hostname}
-                      </p>
-                    ) : null}
-                    {link.description ? (
-                      <p class="mt-1 text-sm text-foreground/75">
-                        {link.description}
-                      </p>
-                    ) : null}
+                    </h3>
                   </div>
-                </a>
-              </li>
-            );
-          })}
+                </div>
+                {link.description && (
+                  <p class="text-[0.84rem] leading-relaxed text-muted">
+                    {link.description}
+                  </p>
+                )}
+              </a>
+            </li>
+          ))}
         </ul>
-      ) : (
-        <p class="paragraph">
-          暂时还没有添加友链，想交换的话可以通过页脚的邮箱或 Telegram 联系。
-        </p>
-      )
-    }
-  </div>
+      </section>
+    )
+  }
+
+  {
+    orgs.length > 0 && (
+      <section class="editorial-rule-soft border-t pt-9">
+        <div class="mb-5 flex items-baseline justify-between">
+          <h2 class="editorial-h2">LABS &amp; COMMUNITIES / 实验室与组织</h2>
+          <span class="font-mono text-xs text-muted">{orgs.length} ORGS</span>
+        </div>
+        <ul class="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          {orgs.map((link) => (
+            <li>
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cover-card group flex h-full flex-col justify-between gap-4 p-5"
+              >
+                <div class="flex items-start gap-3.5">
+                  <div class="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line-soft bg-surface-subtle font-display text-sm font-bold text-accent select-none">
+                    {link.name[0].toUpperCase()}
+                    {link.avatar && (
+                      <img
+                        src={link.avatar}
+                        alt=""
+                        class="absolute inset-0 size-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                        referrerpolicy="no-referrer"
+                        onerror="this.style.display='none'"
+                      />
+                    )}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="editorial-kicker truncate text-[0.68rem]">
+                      {link.host} ↗
+                    </div>
+                    <h3 class="mt-1 truncate font-display text-base font-bold text-foreground transition-colors group-hover:text-accent">
+                      {link.name}
+                    </h3>
+                  </div>
+                </div>
+                {link.description && (
+                  <p class="text-[0.84rem] leading-relaxed text-muted">
+                    {link.description}
+                  </p>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </BaseLayout>

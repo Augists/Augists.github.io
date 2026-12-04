@@ -3,76 +3,92 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* FONTS */
-/* @font-face {
-  font-family: "Space Grotesk";
-  src: url("/fonts/space-grotesk.woff2") format("woff2");
-  font-weight: 300 400 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/fonts/ibm-plex-mono.woff2") format("woff2");
-  font-weight: 400 500;
-  font-display: swap;
-} */
-
-/* COLOR SCHEME */
-.dark {
-  --background: var(--color-zinc-800);
-  --foreground: var(--color-zinc-300);
-  --accent: var(--color-yellow-500);
-}
-
+/* COLOR SCHEME — Bold Kinetic Editorial (07) */
+:root,
 .light {
-  --background: var(--color-gray-100);
-  --foreground: var(--color-gray-800);
-  --accent: var(--color-red-500);
+  color-scheme: light;
+  --background: #f6f6f2;
+  --surface: #ffffff;
+  --surface-subtle: #ecece6;
+  --foreground: #0b0c0f;
+  --foreground-soft: #2e323b;
+  --muted: #626773;
+  --line: #0b0c0f;
+  --line-soft: rgba(11, 12, 15, 0.14);
+  --accent: #1d46f5;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(29, 70, 245, 0.08);
 }
 
-/* CODE BLOCK */
+.dark {
+  color-scheme: dark;
+  --background: #0c0d11;
+  --surface: #14161d;
+  --surface-subtle: #1c1f29;
+  --foreground: #f4f5f7;
+  --foreground-soft: #c9cdd8;
+  --muted: #868c9b;
+  --line: rgba(244, 245, 247, 0.78);
+  --line-soft: rgba(244, 245, 247, 0.14);
+  --accent: #5e81ff;
+  --accent-ink: #080a10;
+  --accent-soft: rgba(94, 129, 255, 0.13);
+}
+
+/* SHIKI CODE BLOCKS */
 .light {
   .astro-code,
   .astro-code span {
     color: var(--shiki-light) !important;
     background-color: var(--shiki-light-bg) !important;
-    /* font-style: var(--shiki-light-font-style) !important;
-    font-weight: var(--shiki-light-font-weight) !important;
-    text-decoration: var(--shiki-light-text-decoration) !important; */
   }
 }
+
 .dark {
   .astro-code,
   .astro-code span {
     color: var(--shiki-dark) !important;
     background-color: var(--shiki-dark-bg) !important;
-    /* font-style: var(--shiki-dark-font-style) !important;
-    font-weight: var(--shiki-dark-font-weight) !important;
-    text-decoration: var(--shiki-dark-text-decoration) !important; */
   }
 }
 
-/* INIT TAILWIND THEME */
+/* TAILWIND v4 THEME TOKENS */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
   --color-foreground: var(--foreground);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
 
-  --font-sans: "Space Grotesk Variable";
-  --font-mono: "IBM Plex Mono";
+  --font-display:
+    "Space Grotesk Variable", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  --font-sans:
+    "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Space Grotesk Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
 }
 
 /* BASE STYLING */
 @layer base {
-  /* layouts */
   html {
-    @apply bg-background text-foreground selection:bg-accent selection:text-background overflow-x-hidden overflow-y-scroll scroll-smooth antialiased;
+    @apply bg-background text-foreground font-sans selection:bg-accent selection:text-accent-ink overflow-x-clip overflow-y-scroll scroll-smooth antialiased;
   }
+
   body {
     --z-old: 1;
     --z-new: 2;
+    @apply bg-background text-foreground min-h-screen transition-colors duration-200;
   }
+
   .dark {
     --z-old: 2;
     --z-new: 1;
@@ -83,10 +99,11 @@
   }
 }
 
-/* SCROLLBAR STYLING */
+/* SCROLLBAR */
 @layer base {
   ::-webkit-scrollbar {
     width: 6px;
+    height: 6px;
   }
 
   ::-webkit-scrollbar-track {
@@ -94,15 +111,15 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: var(--color-foreground);
+    background-color: var(--line-soft);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-accent);
+    background-color: var(--accent);
   }
 }
 
-/* THEME TRANSITION */
+/* THEME VIEW TRANSITION */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -112,6 +129,7 @@
 ::view-transition-old(root) {
   z-index: var(--z-old);
 }
+
 ::view-transition-new(root) {
   z-index: var(--z-new);
 }

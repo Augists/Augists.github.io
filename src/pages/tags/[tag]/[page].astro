@@ -20,14 +20,25 @@ export async function getStaticPaths({ paginate }: { paginate: any }) {
       );
     return paginate(filteredBlogs, {
       params: { tag: encodedTag },
-      pageSize: 10,
+      pageSize: 15,
     });
   });
 }
 
-const { page } = Astro.props as { page: { data: BlogType[] } };
+const { page } = Astro.props as {
+  page: {
+    data: BlogType[];
+    currentPage: number;
+    lastPage: number;
+    total: number;
+    size: number;
+    url: { prev?: string; next?: string };
+  };
+};
 const { tag } = Astro.params as { tag: string };
 const decodedTag = decodeURIComponent(tag);
+const startIndex = (page.currentPage - 1) * (page.size ?? 15);
+const formatIsoDate = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <BaseLayout
@@ -36,29 +47,38 @@ const decodedTag = decodeURIComponent(tag);
   author={siteConfig.author}
   url={`${siteConfig.url}/tags/${tag}/${page.currentPage}`}
 >
-  <div class="center">
-    <h1 class="sub-heading">{decodedTag}</h1>
-    <ul class="my-3 space-y-3">
-      {
-        page.data.map((blog: BlogType) => {
-          return (
-            <li>
-              <PostCard
-                title={blog.data.title}
-                date={blog.data.date
-                  .toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                  })
-                  .slice(0, 11)}
-                url={`/${blog.slug}`}
-                tags={blog.data.tags}
-              />
-            </li>
-          );
-        })
-      }
-    </ul>
-  </div>
+  <header class="editorial-rule border-b-[1.5px] pb-7 mb-8">
+    <a
+      href="/tags"
+      class="editorial-kicker inline-flex items-center gap-1.5 mb-4 hover:opacity-75 transition-opacity"
+    >
+      ← ALL TOPICS
+    </a>
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <h1 class="editorial-h1">
+        #{decodedTag}
+      </h1>
+      <span class="font-mono text-xs text-muted">
+        {page.total} PUBLICATIONS
+      </span>
+    </div>
+  </header>
+
+  <ul class="editorial-rule-soft list-none border-b p-0">
+    {
+      page.data.map((blog: BlogType, idx: number) => (
+        <li>
+          <PostCard
+            index={startIndex + idx + 1}
+            title={blog.data.title}
+            date={formatIsoDate(blog.data.date)}
+            url={`/${blog.slug}`}
+            tags={blog.data.tags}
+          />
+        </li>
+      ))
+    }
+  </ul>
+
   <Pagination page={page} />
 </BaseLayout>

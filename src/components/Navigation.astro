@@ -2,21 +2,24 @@
 import { siteConfig } from "../config/site";
 
 const navLinks = siteConfig.nav;
+const pathname = Astro.url.pathname;
 ---
 
-<nav class="flex items-center justify-center gap-4">
+<nav aria-label="主导航" class="flex flex-wrap items-center gap-1 sm:gap-1.5">
   {
     navLinks.map((link) => {
       const isArchive = link.href === "/archive/1";
       const active = isArchive
-        ? Astro.url.pathname.startsWith("/archive")
-        : Astro.url.pathname.startsWith(link.href);
+        ? pathname.startsWith("/archive")
+        : pathname === link.href || pathname.startsWith(`${link.href}/`);
       return (
         <a
           href={link.href}
           class:list={[
-            "navigation animation",
-            active ? "text-accent font-semibold" : "",
+            "rounded-full px-3 py-1.5 font-display text-[0.84rem] font-semibold transition-colors duration-150 select-none",
+            active
+              ? "bg-accent text-accent-ink"
+              : "text-muted hover:bg-surface-subtle hover:text-foreground",
           ]}
         >
           {link.label}

@@ -20,10 +20,19 @@ export async function getStaticPaths({
   const blogs = await getCollection("posts");
   blogs.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-  return paginate(blogs, { pageSize: 6 });
+  return paginate(blogs, { pageSize: 15 });
 }
 
-const { page } = Astro.props as { page: { data: BlogType[] } };
+const { page } = Astro.props as {
+  page: {
+    data: BlogType[];
+    currentPage: number;
+    lastPage: number;
+    total: number;
+    size: number;
+    url: { prev?: string; next?: string };
+  };
+};
 ---
 
 <BaseLayout

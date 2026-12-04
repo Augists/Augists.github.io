@@ -1,13 +1,40 @@
 ---
+import { getCollection } from "astro:content";
 import { siteConfig } from "../config/site";
+
+const posts = (await getCollection("posts")).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const latestPost = posts[0];
 ---
 
-<h1 class="heading">{siteConfig.title}</h1>
-<div class="paragraph">
-  <p>
-    {siteConfig.subtitle}。
-  </p>
-  <p>
-    欢迎翻阅最新文章，或者直接前往归档、标签页检索历史内容。
-  </p>
-</div>
+<section
+  class="editorial-rule grid grid-cols-1 items-end gap-8 border-b-[1.5px] pb-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-10"
+>
+  <div>
+    <div class="editorial-kicker mb-3">
+      ISSUE {new Date().getFullYear()} · {posts.length} PUBLICATIONS
+    </div>
+    <h1 class="editorial-h1 text-foreground">
+      CODE, NETWORKS<br />
+      &amp; <span class="text-accent">FIELD NOTES.</span>
+    </h1>
+  </div>
+
+  <div class="flex flex-col gap-5">
+    <p class="text-[0.98rem] leading-[1.85] text-foreground-soft">
+      {siteConfig.subtitle}。Less is more，写给自己，也分享给偶然路过的你。
+    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      {
+        latestPost && (
+          <a href={`/${latestPost.slug}`} class="btn-cobalt">
+            阅读最新文章 →
+          </a>
+        )
+      }
+      <a href="/archive/1" class="btn-outline">浏览全部归档</a>
+      <a href="/about" class="editorial-pill">关于我 ↗</a>
+    </div>
+  </div>
+</section>

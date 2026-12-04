@@ -1,21 +1,30 @@
 ---
-const { years } = Astro.props;
+interface Props {
+  years: Array<string | number>;
+  activeYear?: string;
+}
+const { years, activeYear = "" } = Astro.props;
 ---
 
-<div class="flex flex-wrap gap-3 pt-3">
+<div class="flex flex-wrap items-center gap-2">
+  <a
+    href="/archive/1"
+    class:list={["editorial-pill", !activeYear && "is-active"]}
+  >
+    ALL
+  </a>
   {
-    years.map((year: string) => (
-      <a
-        href={`/archive/${year}/1`}
-        class:list={[
-          "button animation",
-          Astro.url.pathname.startsWith(`/archive/${year}`)
-            ? "text-background bg-accent font-semibold"
-            : "",
-        ]}
-      >
-        {year}
-      </a>
-    ))
+    years.map((year) => {
+      const str = String(year);
+      const isActive = activeYear === str;
+      return (
+        <a
+          href={`/archive/${str}/1`}
+          class:list={["editorial-pill", isActive && "is-active"]}
+        >
+          {str}
+        </a>
+      );
+    })
   }
 </div>

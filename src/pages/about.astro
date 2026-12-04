@@ -1,7 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import AboutContent from "../content/pages/about.md";
 import { siteConfig } from "../config/site";
+
+const profileLinks = [
+  { label: "GitHub", href: "https://github.com/Augists" },
+  { label: "TG Channel", href: "https://t.me/Augists" },
+  { label: "XJTU ANTS Group", href: "http://ants.xjtu.edu.cn/" },
+  { label: "NetVerify Lab", href: "https://github.com/XJTU-NetVerify" },
+  { label: "NAOSI DLUT", href: "https://github.com/NAOSI-DLUT" },
+  { label: "E-mail", href: "mailto:augists@duck.com" },
+];
 ---
 
 <BaseLayout
@@ -10,7 +18,94 @@ import { siteConfig } from "../config/site";
   author={siteConfig.author}
   url={`${siteConfig.url}/about`}
 >
-  <div class="center markdown">
-    <AboutContent />
-  </div>
+  <header class="editorial-rule border-b-[1.5px] pb-9 mb-10">
+    <div class="editorial-kicker mb-2">PROFILE &amp; BIOGRAPHY</div>
+    <h1 class="editorial-h1">
+      ABOUT <span class="text-accent">AUGISTS</span>
+    </h1>
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_0.65fr]">
+      <div class="space-y-4 text-[1.02rem] leading-[1.9] text-foreground-soft">
+        <p>
+          Augists 是在外网的统一昵称，这样你可以方便地访问到我所有公开的资源。当然，这也方便了社工，而我对抗的方式是投毒（掺入虚假信息），详见之前的博客。
+        </p>
+        <p>
+          专注于网络相关的研究，尽管这可能比较偏。对很多东西其实都是一知半解的状态，当然这也符合我对知识获取的规律认识。短暂涉猎过网络协议栈、LB 数据面开发、无线网络感知等方向，科研方向定位在<strong class="font-semibold text-foreground">网络验证领域</strong>，主要关注对底层编码的决策图进行改进和优化，并试图向偏 infra 的优化上靠近。
+        </p>
+        <p>
+          如果感兴趣，可以关注我关于几种决策图的博客和公开仓库，随时与我交流！
+        </p>
+      </div>
+
+      <div class="flex flex-col justify-between gap-4 border border-line-soft bg-surface p-6">
+        <div>
+          <div class="editorial-kicker mb-2">FOCUS AREAS</div>
+          <ul class="space-y-2 font-mono text-xs text-foreground-soft">
+            <li>01 · Network Verification</li>
+            <li>02 · Decision Diagrams &amp; Infra</li>
+            <li>03 · Street Photography (扫街大队)</li>
+            <li>04 · Folk Orchestra / Erhu</li>
+          </ul>
+        </div>
+        <div class="editorial-rule-soft border-t pt-4 font-mono text-[0.72rem] text-muted">
+          LESS IS MORE · 探索 · 整理 · 回顾 · 思考
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="editorial-rule grid grid-cols-1 gap-6 border-b-[1.5px] pb-10 mb-9 md:grid-cols-2">
+    <div class="cover-card p-6 sm:p-7">
+      <div class="editorial-kicker mb-2">CHAPTER 01 · 硕士 / XJTU</div>
+      <h2 class="font-display text-xl font-bold text-foreground mb-4">
+        科研、扫街大队与民乐团
+      </h2>
+      <ul class="space-y-3 text-[0.94rem] leading-[1.85] text-foreground-soft list-disc pl-5">
+        <li>
+          在 XJTU ANTS NetVerify Lab 专注网络验证与底层决策图编码优化方向的研究。
+        </li>
+        <li>
+          建立了研究生院校创新港最大的摄影团体「扫街大队」，并持续鼓励大家分享和参与活动，积极维护作品著作权 :)
+        </li>
+        <li>
+          曾任民乐团团长（器乐团副团），参与筹办和组织规模不等的文艺活动 :)
+        </li>
+      </ul>
+    </div>
+
+    <div class="cover-card p-6 sm:p-7">
+      <div class="editorial-kicker mb-2">CHAPTER 02 · 本科 / SSDUT</div>
+      <h2 class="font-display text-xl font-bold text-foreground mb-4">
+        NAOSI 与校园开源实践
+      </h2>
+      <ul class="space-y-3 text-[0.94rem] leading-[1.85] text-foreground-soft list-disc pl-5">
+        <li>
+          尽管自己是个半吊子但热衷于帮助他人，曾任本科院校 NAOSI 网络与开源软件协会会长并仍想提供一些帮助。
+        </li>
+        <li>
+          整理校内最大的资源库，整合各方资源推动校园论坛等项目落地，推进教学分享例会和每年固定的工作、保研、考研、出国等方向交流会，帮助无数学弟学妹找到适合自己的规划 :)
+        </li>
+        <li>
+          尝试了所有作为学生能参与到的事情，在党委、团学、创中、社团、级队等都留下了一点自己的印记，我在帮助 SSDUT 变好 :)
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="editorial-kicker mb-4">PUBLIC PROFILES &amp; CONTACT</div>
+    <div class="flex flex-wrap gap-2.5">
+      {
+        profileLinks.map((item) => (
+          <a
+            href={item.href}
+            target={item.href.startsWith("http") ? "_blank" : undefined}
+            rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+            class="btn-outline text-xs font-mono"
+          >
+            {item.label} ↗
+          </a>
+        ))
+      }
+    </div>
+  </section>
 </BaseLayout>

@@ -2,14 +2,14 @@
 import { siteConfig } from "../config/site";
 ---
 
-<div class="flex flex-wrap items-center justify-center gap-4 pb-8 text-sm">
+<div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs tracking-wider uppercase">
   {
     siteConfig.socials.map((social) => (
       <a
         href={social.href}
-        target={social.href.startsWith("http") ? "blank" : undefined}
-        rel="noreferrer"
-        class="navigation animation uppercase tracking-wide"
+        target={social.href.startsWith("http") ? "_blank" : undefined}
+        rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
+        class="text-muted transition-colors duration-150 hover:text-accent"
       >
         {social.label}
       </a>

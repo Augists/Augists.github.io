@@ -9,8 +9,19 @@ import { siteConfig } from "../config/site";
   author={siteConfig.author}
   url={`${siteConfig.url}/404`}
 >
-  <h1 class="heading text-center">404</h1>
-  <p class="paragraph text-center">
-    没找到这个页面，返回 <a class="link" href="/">首页</a> 看看吧。
-  </p>
+  <section class="py-16 sm:py-24">
+    <div class="editorial-kicker mb-3">ERROR · PAGE NOT FOUND</div>
+    <h1
+      class="font-display text-7xl sm:text-9xl font-bold tracking-[-0.05em] leading-none text-foreground"
+    >
+      404<span class="text-accent">.</span>
+    </h1>
+    <p class="mt-6 max-w-md text-base leading-relaxed text-muted">
+      没有找到这个页面，可能链接已变更或被归档。返回首页或翻阅归档目录看看吧。
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/" class="btn-cobalt">返回首页 →</a>
+      <a href="/archive/1" class="btn-outline">浏览归档</a>
+    </div>
+  </section>
 </BaseLayout>

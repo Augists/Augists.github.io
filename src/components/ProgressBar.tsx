@@ -7,20 +7,22 @@ export default function ScrollProgressBar() {
     const handleScroll = () => {
       const { scrollTop, scrollHeight, clientHeight } =
         document.documentElement;
-      const scrolled = (scrollTop / (scrollHeight - clientHeight)) * 100;
+      const total = scrollHeight - clientHeight;
+      const scrolled = total > 0 ? Math.min(100, Math.max(0, (scrollTop / total) * 100)) : 0;
       setScrollPercent(scrolled);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 z-3 w-full">
+    <div className="pointer-events-none fixed top-0 left-0 z-40 w-full">
       <div
-        className="bg-accent h-1 transition-[width] duration-0 ease-linear"
+        className="h-[2.5px] bg-accent transition-[width] duration-75 ease-out"
         style={{ width: `${scrollPercent}%` }}
-      ></div>
+      />
     </div>
   );
 }

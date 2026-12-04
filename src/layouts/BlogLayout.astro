@@ -5,9 +5,41 @@ import Title from "../components/Title.astro";
 import { siteConfig } from "../config/site";
 import Comments from "../components/Comments.astro";
 
-const { frontmatter, readTime, slug } = Astro.props;
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface AdjacentPost {
+  title: string;
+  slug: string;
+  date: Date;
+}
+
+const {
+  frontmatter,
+  readTime,
+  slug,
+  headings = [],
+  prevPost = null,
+  nextPost = null,
+} = Astro.props as {
+  frontmatter: any;
+  readTime?: number;
+  slug: string;
+  headings?: Heading[];
+  prevPost?: AdjacentPost | null;
+  nextPost?: AdjacentPost | null;
+};
+
 const author = frontmatter.author || siteConfig.author;
 const canonicalUrl = new URL(slug, siteConfig.url).toString();
+const tocItems: Heading[] = headings.filter(
+  (h) => h.depth >= 2 && h.depth <= 3,
+);
+const tags: string[] = Array.isArray(frontmatter.tags) ? frontmatter.tags : [];
+const dateFormatted = frontmatter.date.toISOString().slice(0, 10);
 ---
 
 <BaseLayout
@@ -18,68 +50,340 @@ const canonicalUrl = new URL(slug, siteConfig.url).toString();
   pubDate={frontmatter.date}
 >
   <ProgressBar client:idle />
+
   <article>
-    <div class="center">
-      <Title frontmatter={frontmatter} readTime={readTime} slug={slug} />
-      <section class="markdown">
-        <slot />
-      </section>
+    <header class="editorial-rule border-b-[1.5px] pb-8 mb-10">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <a
+          href="/archive/1"
+          class="editorial-kicker inline-flex items-center gap-1.5 hover:opacity-75 transition-opacity"
+        >
+          ← BACK TO ARCHIVE
+        </a>
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[0.72rem] text-muted">
+          <span>{dateFormatted}</span>
+          {readTime && <span>· {readTime} MIN READ</span>}
+          {
+            tags.slice(0, 3).map((tag) => (
+              <a
+                href={`/tags/${encodeURIComponent(tag)}/1`}
+                class="border border-line-soft bg-surface px-2 py-0.5 text-[0.68rem] text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink"
+              >
+                #{tag}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <h1
+        class="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-[-0.035em] leading-[1.14] text-foreground"
+      >
+        {frontmatter.title}
+      </h1>
+
+      {
+        frontmatter.description && (
+          <div class="mt-6 border border-line-soft border-l-4 border-l-accent bg-surface px-5 py-4 text-[0.97rem] leading-[1.8] text-foreground-soft">
+            <span class="editorial-kicker mr-2.5 align-baseline">ABSTRACT</span>
+            <span>{frontmatter.description}</span>
+          </div>
+        )
+      }
+    </header>
+
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-12 items-start">
+      <aside class="lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-1 space-y-5">
+        <div class="border border-line-soft bg-surface p-5">
+          <Title frontmatter={frontmatter} readTime={readTime} slug={slug} />
+        </div>
+
+        {
+          tocItems.length > 0 && (
+            <nav
+              aria-label="文章目录"
+              data-article-toc
+              class="hidden lg:block border border-line-soft bg-surface p-5"
+            >
+              <div class="editorial-kicker mb-3 flex items-center justify-between">
+                <span>ON THIS PAGE</span>
+                <span class="text-muted font-normal">{tocItems.length}</span>
+              </div>
+              <ul class="space-y-1 border-l border-line-soft text-[0.82rem] leading-snug">
+                {tocItems.map((h) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class:list={[
+                        "toc-link -ml-[1.5px] block border-l-2 border-transparent py-1 pr-1 text-muted transition-colors hover:text-foreground line-clamp-2",
+                        h.depth === 3 ? "pl-5 text-[0.78rem]" : "pl-3 font-medium",
+                      ]}
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </aside>
+
+      <div class="min-w-0 w-full">
+        <section class="markdown" data-article-prose>
+          <slot />
+        </section>
+
+        {
+          (prevPost || nextPost) && (
+            <nav
+              aria-label="上下篇导航"
+              class="editorial-rule mt-14 grid grid-cols-1 gap-4 border-t-[1.5px] pt-8 sm:grid-cols-2"
+            >
+              {prevPost ? (
+                <a
+                  href={`/${prevPost.slug}`}
+                  class="cover-card group flex flex-col justify-between gap-2 p-5"
+                >
+                  <span class="editorial-kicker">← PREVIOUS / 上一篇</span>
+                  <span class="font-display text-base font-bold text-foreground transition-colors group-hover:text-accent">
+                    {prevPost.title}
+                  </span>
+                  <span class="font-mono text-[0.72rem] text-muted">
+                    {prevPost.date.toISOString().slice(0, 10)}
+                  </span>
+                </a>
+              ) : (
+                <div class="hidden sm:block" />
+              )}
+
+              {nextPost ? (
+                <a
+                  href={`/${nextPost.slug}`}
+                  class="cover-card group flex flex-col justify-between gap-2 p-5 sm:text-right"
+                >
+                  <span class="editorial-kicker">NEXT / 下一篇 →</span>
+                  <span class="font-display text-base font-bold text-foreground transition-colors group-hover:text-accent">
+                    {nextPost.title}
+                  </span>
+                  <span class="font-mono text-[0.72rem] text-muted">
+                    {nextPost.date.toISOString().slice(0, 10)}
+                  </span>
+                </a>
+              ) : (
+                <div class="hidden sm:block" />
+              )}
+            </nav>
+          )
+        }
+
+        <div class="editorial-rule-soft mt-12 border-t pt-8">
+          <Comments slug={slug} />
+        </div>
+      </div>
     </div>
   </article>
-  <div class="center">
-    <Comments slug={slug} />
+
+  <!-- Article Image Zoom Lightbox -->
+  <div
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/88 p-4 backdrop-blur-sm cursor-zoom-out"
+    data-prose-lightbox
+    role="dialog"
+    aria-modal="true"
+    aria-label="图片放大预览"
+  >
+    <img
+      src=""
+      alt=""
+      data-prose-lightbox-img
+      class="max-h-[88vh] max-w-[92vw] object-contain border border-white/20 bg-white/5"
+    />
   </div>
 </BaseLayout>
 
+<style>
+  .toc-link.is-active {
+    border-left-color: var(--accent);
+    color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+</style>
+
 <script>
-  const mermaidBlocks = Array.from(
-    document.querySelectorAll<HTMLPreElement>('pre[data-language="mermaid"]'),
-  );
+  const initArticleEnhancements = async () => {
+    const prose = document.querySelector("[data-article-prose]");
+    if (!prose) return;
 
-  if (mermaidBlocks.length > 0) {
-    const { default: mermaid } = await import("mermaid");
-    const diagrams = mermaidBlocks.map((block) => {
-      const container = document.createElement("div");
-      container.className = "mermaid-diagram";
-      container.dataset.source = block.textContent ?? "";
-      block.replaceWith(container);
-      return container;
-    });
+    // 1. Render Mermaid diagrams before wrapping standard code blocks
+    const mermaidBlocks = Array.from(
+      prose.querySelectorAll<HTMLPreElement>('pre[data-language="mermaid"]'),
+    );
 
-    let renderedTheme = "";
-    let rendering = false;
-
-    const renderDiagrams = async () => {
-      const theme = document.documentElement.classList.contains("dark")
-        ? "dark"
-        : "default";
-      if (rendering || theme === renderedTheme) return;
-
-      rendering = true;
-      renderedTheme = theme;
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: "strict",
-        theme,
+    if (mermaidBlocks.length > 0) {
+      const { default: mermaid } = await import("mermaid");
+      const diagrams = mermaidBlocks.map((block) => {
+        const container = document.createElement("div");
+        container.className = "mermaid-diagram";
+        container.dataset.source = block.textContent ?? "";
+        block.replaceWith(container);
+        return container;
       });
 
-      for (const diagram of diagrams) {
-        diagram.removeAttribute("data-processed");
-        diagram.textContent = diagram.dataset.source ?? "";
-      }
+      let renderedTheme = "";
+      let rendering = false;
 
-      try {
-        await mermaid.run({ nodes: diagrams, suppressErrors: false });
-      } finally {
-        rendering = false;
-      }
-    };
+      const renderDiagrams = async () => {
+        const theme = document.documentElement.classList.contains("dark")
+          ? "dark"
+          : "default";
+        if (rendering || theme === renderedTheme) return;
 
-    await renderDiagrams();
+        rendering = true;
+        renderedTheme = theme;
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "strict",
+          theme,
+        });
 
-    new MutationObserver(() => void renderDiagrams()).observe(
-      document.documentElement,
-      { attributes: true, attributeFilter: ["class"] },
+        for (const diagram of diagrams) {
+          diagram.removeAttribute("data-processed");
+          diagram.textContent = diagram.dataset.source ?? "";
+        }
+
+        try {
+          await mermaid.run({ nodes: diagrams, suppressErrors: false });
+        } finally {
+          rendering = false;
+        }
+      };
+
+      await renderDiagrams();
+
+      new MutationObserver(() => void renderDiagrams()).observe(
+        document.documentElement,
+        { attributes: true, attributeFilter: ["class"] },
+      );
+    }
+
+    // 2. Enhance code blocks with Editorial header bar + language badge + Copy button
+    const codeBlocks = Array.from(
+      prose.querySelectorAll<HTMLPreElement>("pre.astro-code"),
     );
-  }
+    codeBlocks.forEach((pre) => {
+      if (pre.parentElement?.classList.contains("code-frame")) return;
+      const lang = (pre.getAttribute("data-language") || "code").toUpperCase();
+      const rawText = pre.textContent ?? "";
+      const lineCount = rawText.replace(/\n$/, "").split("\n").length;
+
+      const frame = document.createElement("div");
+      frame.className = "code-frame";
+
+      const bar = document.createElement("div");
+      bar.className = "code-frame-bar";
+
+      const langEl = document.createElement("span");
+      langEl.className = "code-frame-lang";
+      langEl.textContent = lang;
+
+      const actions = document.createElement("div");
+      actions.className = "code-frame-actions";
+
+      const linesEl = document.createElement("span");
+      linesEl.textContent = `${lineCount} ${lineCount === 1 ? "LINE" : "LINES"}`;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "code-copy-btn";
+      copyBtn.textContent = "COPY";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(rawText);
+          copyBtn.textContent = "COPIED ✓";
+          copyBtn.classList.add("is-copied");
+          setTimeout(() => {
+            copyBtn.textContent = "COPY";
+            copyBtn.classList.remove("is-copied");
+          }, 1800);
+        } catch {
+          copyBtn.textContent = "FAILED";
+          setTimeout(() => {
+            copyBtn.textContent = "COPY";
+          }, 1500);
+        }
+      });
+
+      actions.append(linesEl, copyBtn);
+      bar.append(langEl, actions);
+
+      pre.parentNode?.insertBefore(frame, pre);
+      frame.append(bar, pre);
+    });
+
+    // 3. Scroll-spy active highlighting for left TOC rail
+    const tocLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
+    );
+    if (tocLinks.length > 0) {
+      const headingEls = tocLinks
+        .map((link) => {
+          const id = link.getAttribute("data-toc-link");
+          return id ? document.getElementById(id) : null;
+        })
+        .filter((el): el is HTMLElement => Boolean(el));
+
+      const setActive = (id: string) => {
+        tocLinks.forEach((link) => {
+          link.classList.toggle(
+            "is-active",
+            link.getAttribute("data-toc-link") === id,
+          );
+        });
+      };
+
+      const updateOnScroll = () => {
+        const offset = 150;
+        let current = headingEls[0]?.id ?? "";
+        for (const h of headingEls) {
+          if (h.getBoundingClientRect().top <= offset) {
+            current = h.id;
+          } else {
+            break;
+          }
+        }
+        if (current) setActive(current);
+      };
+
+      window.addEventListener("scroll", updateOnScroll, { passive: true });
+      updateOnScroll();
+    }
+
+    // 4. Click-to-zoom lightbox for images inside prose
+    const lightbox = document.querySelector<HTMLElement>("[data-prose-lightbox]");
+    const lightboxImg = document.querySelector<HTMLImageElement>(
+      "[data-prose-lightbox-img]",
+    );
+    if (lightbox && lightboxImg) {
+      prose.querySelectorAll<HTMLImageElement>("img").forEach((img) => {
+        img.addEventListener("click", () => {
+          lightboxImg.src = img.currentSrc || img.src;
+          lightboxImg.alt = img.alt;
+          lightbox.classList.remove("hidden");
+          lightbox.classList.add("flex");
+        });
+      });
+
+      const close = () => {
+        lightbox.classList.add("hidden");
+        lightbox.classList.remove("flex");
+      };
+      lightbox.addEventListener("click", close);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !lightbox.classList.contains("hidden")) close();
+      });
+    }
+  };
+
+  initArticleEnhancements();
 </script>

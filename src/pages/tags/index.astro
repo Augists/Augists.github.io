@@ -5,28 +5,18 @@ import type { BlogType } from "../../content.config";
 import { siteConfig } from "../../config/site";
 
 const blogs: BlogType[] = await getCollection("posts");
-const tags = [...new Set(blogs.map((blog) => blog.data.tags).flat())].sort();
-const counts = tags.reduce<Record<string, number>>((acc, tag) => {
-  acc[tag] = blogs.filter((blog) => blog.data.tags.includes(tag)).length;
-  return acc;
-}, {});
+const counts: Record<string, number> = {};
 
-const maxCount = Math.max(...Object.values(counts));
-const minCount = Math.min(...Object.values(counts));
+for (const blog of blogs) {
+  for (const tag of blog.data.tags) {
+    counts[tag] = (counts[tag] || 0) + 1;
+  }
+}
 
-const getFontScale = (count: number) => {
-  if (maxCount === minCount) return 1.2;
-  const minSize = 0.95;
-  const maxSize = 1.9;
-  return minSize + ((count - minCount) / (maxCount - minCount)) * (maxSize - minSize);
-};
-
-const getTone = (count: number) => {
-  if (maxCount === minCount) return 0.85;
-  const minTone = 0.7;
-  const maxTone = 0.95;
-  return minTone + ((count - minCount) / (maxCount - minCount)) * (maxTone - minTone);
-};
+const sortedTags = Object.entries(counts).sort((a, b) => {
+  if (b[1] !== a[1]) return b[1] - a[1];
+  return a[0].localeCompare(b[0]);
+});
 ---
 
 <BaseLayout
@@ -35,30 +25,33 @@ const getTone = (count: number) => {
   author={siteConfig.author}
   url={`${siteConfig.url}/tags`}
 >
-  <div class="center flex flex-col items-center gap-6 text-center">
-    <h1 class="heading">标签</h1>
-    <p class="paragraph text-base opacity-75">
-      共 {tags.length} 个标签，覆盖 {blogs.length} 篇文章
-    </p>
-    <div class="flex flex-wrap items-center justify-center gap-3 md:gap-4 lg:gap-5">
-      {
-        tags.map((tag) => {
-          const count = counts[tag];
-          const scale = getFontScale(count);
-          const tone = getTone(count);
-          return (
-            <a
-              href={`/tags/${encodeURIComponent(tag)}/1`}
-              class="animation rounded-full border border-foreground/10 bg-foreground/6 px-3 py-2 font-semibold text-foreground ring-1 ring-foreground/26 hover:-translate-y-0.5 hover:bg-foreground/12 hover:text-accent hover:shadow-lg hover:shadow-accent/10 hover:ring-accent"
-              style={`font-size: ${scale.toFixed(3)}rem; opacity: ${tone.toFixed(2)};`}
-              title={`${tag} · ${count} 篇`}
-            >
-              {tag}
-              <span class="ml-2 text-sm font-medium text-foreground/70">({count})</span>
-            </a>
-          );
-        })
-      }
+  <header class="editorial-rule border-b-[1.5px] pb-7 mb-9">
+    <div class="editorial-kicker mb-2">TAXONOMY &amp; INDEX</div>
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <h1 class="editorial-h1">
+        TOPICS <span class="text-accent">/ 标签</span>
+      </h1>
+      <span class="font-mono text-xs text-muted">
+        {sortedTags.length} TOPICS · {blogs.length} POSTS
+      </span>
     </div>
+    <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+      按文章频次排列的全部主题索引，点击任意标签即可浏览该主题下的所有内容。
+    </p>
+  </header>
+
+  <div class="flex flex-wrap gap-2.5 sm:gap-3">
+    {
+      sortedTags.map(([tag, count]) => (
+        <a
+          href={`/tags/${encodeURIComponent(tag)}/1`}
+          class="editorial-pill text-[0.82rem] text-foreground hover:border-accent hover:bg-accent hover:text-accent-ink"
+          title={`${tag} · ${count} 篇`}
+        >
+          <span>{tag}</span>
+          <span class="opacity-55">({count})</span>
+        </a>
+      ))
+    }
   </div>
 </BaseLayout>

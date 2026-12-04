@@ -1,17 +1,19 @@
 import { useState, useEffect } from "react";
-// @ts-ignore
-import IconMoon from "../assets/icons/moon.svg?react";
-// @ts-ignore
-import IconSun from "../assets/icons/sun-high.svg?react";
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark" | "">("");
 
-  // initialization from localStorage
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
-    const initialTheme = savedTheme || (prefersDark ? "dark" : "light");
+    const prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches;
+    const initialTheme: "light" | "dark" =
+      savedTheme === "dark" || savedTheme === "light"
+        ? savedTheme
+        : prefersDark
+          ? "dark"
+          : "light";
     setTheme(initialTheme);
     document.documentElement.classList.toggle(
       "light",
@@ -20,7 +22,6 @@ export default function ThemeToggle() {
     document.documentElement.classList.toggle("dark", initialTheme === "dark");
   }, []);
 
-  // keep localStorage + document class in sync
   useEffect(() => {
     if (!theme) return;
     localStorage.setItem("theme", theme);
@@ -28,19 +29,16 @@ export default function ThemeToggle() {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
-  // utility function
-  const changeTheme = (newTheme: string) => {
-    setTheme(newTheme);
-  };
-
-  // button handler
   const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const newTheme = theme === "dark" ? "light" : "dark";
+    const newTheme: "light" | "dark" = theme === "dark" ? "light" : "dark";
 
     const transition = (document as any).startViewTransition?.(() =>
-      changeTheme(newTheme),
+      setTheme(newTheme),
     );
-    if (!transition) return changeTheme(newTheme);
+    if (!transition) {
+      setTheme(newTheme);
+      return;
+    }
 
     const x = event.clientX;
     const y = event.clientY;
@@ -56,7 +54,7 @@ export default function ThemeToggle() {
           clipPath: theme === "dark" ? path : [...path].reverse(),
         },
         {
-          duration: 600,
+          duration: 500,
           easing: "ease-in-out",
           fill: "forwards",
           pseudoElement:
@@ -70,16 +68,14 @@ export default function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      aria-label={`Activate ${theme === "light" ? "dark" : "light"} mode`}
+      aria-label={`切换到${theme === "dark" ? "浅色" : "深色"}模式`}
       aria-pressed={theme === "dark"}
-      title={`Activate ${theme === "light" ? "dark" : "light"} mode`}
+      title={`切换到${theme === "dark" ? "浅色" : "深色"}模式`}
+      className="inline-flex h-8 items-center justify-center rounded-full border-[1.5px] border-line px-3 font-mono text-[0.72rem] font-semibold tracking-[0.06em] uppercase text-foreground transition-colors duration-150 hover:bg-foreground hover:text-background select-none"
     >
-      {theme === "light" ? (
-        <IconMoon className="active:fill-foreground size-5" />
-      ) : (
-        <IconSun className="active:fill-foreground size-5" />
-      )}
+      {theme === "dark" ? "LIGHT" : "DARK"}
     </button>
   );
 }

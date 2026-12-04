@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { siteConfig } from "../config/site";
+
 const action =
   "https://top.us17.list-manage.com/subscribe/post?u=3b4b1f5a4df04757b23874c53&id=07b12acb30";
 ---
@@ -11,83 +12,90 @@ const action =
   author={siteConfig.author}
   url={`${siteConfig.url}/subscribe`}
 >
-  <div class="center">
-    <h1 class="heading">订阅</h1>
-    <p class="paragraph">
-      想通过邮件获取更新？留下邮箱即可。也可以直接使用
-      <a class="link" href="/rss.xml">RSS</a> 订阅。
+  <header class="editorial-rule border-b-[1.5px] pb-7 mb-10">
+    <div class="editorial-kicker mb-2">NEWSLETTER &amp; SYNDICATION</div>
+    <h1 class="editorial-h1">
+      SUBSCRIBE <span class="text-accent">/ 订阅</span>
+    </h1>
+    <p class="mt-4 max-w-xl text-base leading-relaxed text-muted">
+      想通过邮件获取新文章推送？留下邮箱即可。你也可以直接使用标准 RSS / Atom 阅读器订阅全文。
     </p>
+  </header>
 
-    <form
-      class="subscription-card"
-      action={action}
-      method="post"
-      target="_blank"
-      novalidate
-    >
-      <label class="text-sm opacity-80" for="mce-EMAIL">电子邮箱</label>
-      <input
-        id="mce-EMAIL"
-        name="EMAIL"
-        type="email"
-        required
-        autocomplete="email"
-        placeholder="you@example.com"
-      />
-      <div style="position: absolute; left: -5000px;" aria-hidden="true">
-        <input
-          type="text"
-          name="b_3b4b1f5a4df04757b23874c53_07b12acb30"
-          tabIndex="-1"
-          value=""
-        />
-      </div>
-      <button type="submit" class="button animation w-full text-center">
-        订阅邮件
-      </button>
-      <p class="hint">
-        邮件由 Mailchimp 发送，确保邮箱能接收外部邮件。
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+    <section class="border border-line-soft bg-surface p-7 sm:p-8">
+      <div class="editorial-kicker mb-2">01 · EMAIL DISPATCH</div>
+      <h2 class="editorial-h2 mb-3">邮件通知</h2>
+      <p class="mb-6 text-sm leading-relaxed text-muted">
+        邮件由 Mailchimp 发送，低频更新、无推广打扰，请确保邮箱可正常接收外部邮件。
       </p>
-    </form>
+
+      <form
+        action={action}
+        method="post"
+        target="_blank"
+        novalidate
+        class="space-y-4"
+      >
+        <div>
+          <label
+            for="mce-EMAIL"
+            class="mb-2 block font-mono text-xs uppercase tracking-wider text-muted"
+          >
+            Email Address
+          </label>
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <input
+              id="mce-EMAIL"
+              name="EMAIL"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+              class="flex-1 rounded-full border-[1.5px] border-line bg-background px-5 py-3 text-sm text-foreground outline-none transition-colors focus:border-accent"
+            />
+            <button type="submit" class="btn-cobalt whitespace-nowrap px-6 py-3">
+              订阅邮件 →
+            </button>
+          </div>
+        </div>
+
+        <div style="position: absolute; left: -5000px;" aria-hidden="true">
+          <input
+            type="text"
+            name="b_3b4b1f5a4df04757b23874c53_07b12acb30"
+            tabindex="-1"
+            value=""
+          />
+        </div>
+      </form>
+    </section>
+
+    <section class="flex flex-col justify-between gap-6 border border-line-soft bg-surface p-7 sm:p-8">
+      <div>
+        <div class="editorial-kicker mb-2">02 · OPEN FEEDS</div>
+        <h2 class="editorial-h2 mb-3">RSS / Atom 订阅源</h2>
+        <p class="text-sm leading-relaxed text-muted">
+          推荐配合 Follow、NetNewsWire、Reeder 或 Inoreader 等阅读器订阅，第一时间获取完整文章更新。
+        </p>
+      </div>
+
+      <div class="space-y-3 font-mono text-xs">
+        <a
+          href="/rss.xml"
+          class="flex items-center justify-between border border-line-soft bg-background px-4 py-3 text-foreground transition-colors hover:border-accent hover:text-accent"
+        >
+          <span>RSS 2.0 · {siteConfig.url}/rss.xml</span>
+          <span>↗</span>
+        </a>
+        <a
+          href="/atom.xml"
+          class="flex items-center justify-between border border-line-soft bg-background px-4 py-3 text-foreground transition-colors hover:border-accent hover:text-accent"
+        >
+          <span>Atom · {siteConfig.url}/atom.xml</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </section>
   </div>
 </BaseLayout>
-
-<style>
-  .subscription-card {
-    display: grid;
-    gap: 0.75rem;
-    margin-top: 2rem;
-    max-width: 520px;
-    width: 100%;
-    padding: 1.5rem;
-    border-radius: 1rem;
-    border: 1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent);
-    box-shadow: 0 12px 36px color-mix(in srgb, var(--color-foreground) 12%, transparent);
-    background: linear-gradient(
-        145deg,
-        color-mix(in srgb, var(--color-background) 90%, var(--color-accent) 10%),
-        color-mix(in srgb, var(--color-background) 80%, transparent)
-      );
-  }
-
-  input[type="email"] {
-    width: 100%;
-    padding: 0.75rem 0.9rem;
-    border-radius: 0.75rem;
-    border: 1px solid color-mix(in srgb, var(--color-foreground) 30%, transparent);
-    background: color-mix(in srgb, var(--color-background) 96%, var(--color-foreground) 4%);
-    color: var(--color-foreground);
-    outline: none;
-  }
-
-  input[type="email"]:focus {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent);
-  }
-
-  .hint {
-    font-size: 0.9rem;
-    opacity: 0.75;
-    margin: 0;
-  }
-</style>

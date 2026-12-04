@@ -5,13 +5,13 @@ interface Props {
   slug: string;
 }
 
-const { slug } = Astro.props;
 const giscus = siteConfig.comments?.giscus;
 const hasConfig =
   giscus?.repo && giscus?.repoId && giscus?.category && giscus?.categoryId;
 ---
 
-<section class="mt-10">
+<section aria-label="评论区">
+  <div class="editorial-kicker mb-4">DISCUSSION</div>
   {
     hasConfig ? (
       <script
@@ -23,7 +23,7 @@ const hasConfig =
         data-mapping={giscus.mapping || "pathname"}
         data-reactions-enabled={giscus.reactionsEnabled || "1"}
         data-emit-metadata={giscus.emitMetadata || "0"}
-        data-input-position={giscus.inputPosition || "bottom"}
+        data-input-position={giscus.inputPosition || "top"}
         data-lang={giscus.lang || "zh-CN"}
         data-theme="light"
         data-strict={giscus.strict || "0"}
@@ -32,45 +32,45 @@ const hasConfig =
         async
       />
     ) : (
-      <div class="rounded-lg border border-dashed border-foreground/30 bg-foreground/6 px-4 py-5 text-sm text-foreground/70">
-        未配置 giscus 的分类 ID，暂未加载评论区。请在
-        <code>src/config/site.ts</code> 填写 <code>comments.giscus.categoryId</code>
-        （开启 Discussions 后在 giscus 配置页获取）。
+      <div class="border border-dashed border-line-soft bg-surface px-5 py-6 font-mono text-xs text-muted">
+        未配置 Giscus 评论参数，暂未加载评论区。
       </div>
     )
   }
 </section>
 
 <script is:inline>
-  const lightTheme = "light";
-  const darkTheme = "gruvbox_dark";
-  const origin = "https://giscus.app";
+  (() => {
+    const lightTheme = "light";
+    const darkTheme = "dark";
+    const origin = "https://giscus.app";
 
-  const setGiscusTheme = () => {
-    const iframe = document.querySelector("iframe.giscus-frame");
-    if (!iframe) return;
-    const isDark = document.documentElement.classList.contains("dark");
-    iframe.contentWindow?.postMessage(
-      {
-        giscus: {
-          setConfig: {
-            theme: isDark ? darkTheme : lightTheme,
+    const setGiscusTheme = () => {
+      const iframe = document.querySelector("iframe.giscus-frame");
+      if (!iframe) return;
+      const isDark = document.documentElement.classList.contains("dark");
+      iframe.contentWindow?.postMessage(
+        {
+          giscus: {
+            setConfig: {
+              theme: isDark ? darkTheme : lightTheme,
+            },
           },
         },
-      },
-      origin,
-    );
-  };
+        origin,
+      );
+    };
 
-  const observer = new MutationObserver(setGiscusTheme);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class"],
-  });
+    const observer = new MutationObserver(setGiscusTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
 
-  window.addEventListener("load", setGiscusTheme, { once: true });
-  window.addEventListener("astro:after-swap", setGiscusTheme);
-  window.addEventListener("astro:before-swap", () => observer.disconnect(), {
-    once: true,
-  });
+    window.addEventListener("load", setGiscusTheme, { once: true });
+    window.addEventListener("astro:after-swap", setGiscusTheme);
+    window.addEventListener("astro:before-swap", () => observer.disconnect(), {
+      once: true,
+    });
+  })();
 </script>

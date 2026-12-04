@@ -2,18 +2,37 @@
 const { page } = Astro.props;
 ---
 
-<nav class="my-3 flex items-center justify-center gap-8 select-none">
-  <a
-    href={page.url.prev || "#"}
-    class={`${page.url.prev ? "hover:text-accent" : "text-foreground/60 cursor-not-allowed"}`}
-    >prev</a
-  >
-  <p class="font-mono text-sm opacity-90">
-    {page.currentPage} of {page.lastPage}
-  </p>
-  <a
-    href={page.url.next || "#"}
-    class={` ${page.url.next ? "hover:text-accent" : "text-foreground/60 cursor-not-allowed"}`}
-    >next</a
-  >
-</nav>
+{
+  page.lastPage > 1 && (
+    <nav
+      aria-label="分页导航"
+      class="editorial-rule-soft mt-10 flex items-center justify-between border-t pt-6 font-mono text-xs select-none"
+    >
+      {page.url.prev ? (
+        <a
+          href={page.url.prev}
+          class="editorial-pill text-foreground hover:border-accent hover:text-accent"
+        >
+          ← PREV
+        </a>
+      ) : (
+        <span class="editorial-pill cursor-not-allowed opacity-40">← PREV</span>
+      )}
+
+      <span class="text-muted tracking-wider">
+        PAGE <strong class="text-foreground">{page.currentPage}</strong> / {page.lastPage}
+      </span>
+
+      {page.url.next ? (
+        <a
+          href={page.url.next}
+          class="editorial-pill text-foreground hover:border-accent hover:text-accent"
+        >
+          NEXT →
+        </a>
+      ) : (
+        <span class="editorial-pill cursor-not-allowed opacity-40">NEXT →</span>
+      )}
+    </nav>
+  )
+}

@@ -16,6 +16,7 @@ import Footer from "../components/Footer.astro";
 import BackToTop from "../components/BackToTop.astro";
 import { siteConfig } from "../config/site";
 import "../styles/global.css";
+
 const {
   title = siteConfig.title,
   description = siteConfig.description,
@@ -23,6 +24,7 @@ const {
   url = new URL(Astro.url.pathname, siteConfig.url).toString(),
   pubDate,
 } = Astro.props;
+
 const pageTitle =
   title === siteConfig.title ? title : `${title} | ${siteConfig.title}`;
 ---
@@ -31,7 +33,7 @@ const pageTitle =
 <html lang="zh-CN" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
@@ -43,18 +45,20 @@ const pageTitle =
       pubDate={pubDate}
     />
     <script is:inline>
-      const saved = localStorage.getItem("theme");
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches;
-      document.documentElement.classList.add(
-        saved || (prefersDark ? "dark" : "light"),
-      );
+      (() => {
+        const saved = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        const theme = saved || (prefersDark ? "dark" : "light");
+        document.documentElement.classList.remove("light", "dark");
+        document.documentElement.classList.add(theme);
+      })();
     </script>
   </head>
-  <body class="body-margin">
+  <body class="flex min-h-screen flex-col">
     <Header />
-    <main class="main-margin bg-background relative z-1 min-h-svh">
+    <main class="editorial-wrap flex-1 py-10 sm:py-12">
       <slot />
     </main>
     <BackToTop />

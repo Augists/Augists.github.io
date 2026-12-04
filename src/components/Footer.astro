@@ -4,39 +4,52 @@ import { siteConfig } from "../config/site";
 const year = new Date().getFullYear();
 ---
 
-<footer class="footer-margin sticky bottom-0 z-0">
-  <Socials />
-  <div
-    class="text-foreground/50 flex items-center justify-between text-sm select-none"
-  >
-    <p>© {year} {siteConfig.author}</p>
-    <div class="powered-by group relative">
-      <p class="flex items-center gap-1">
-        powered by <a
-          href="https://astro.build"
-          target="_blank"
-          class="hover:text-accent"
-          aria-label="astro site">Astro</a
+<footer class="editorial-rule mt-12 border-t-[1.5px] py-8 text-muted">
+  <div class="editorial-wrap flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs tracking-wide select-none">
+      <span>© {year} {siteConfig.author.toUpperCase()}</span>
+      <span class="opacity-40">·</span>
+      <div class="powered-by group relative">
+        <p class="flex items-center gap-1">
+          POWERED BY
+          <a
+            href="https://astro.build"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-foreground hover:text-accent transition-colors"
+            aria-label="astro site"
+          >
+            ASTRO
+          </a>
+          <span
+            class="inline-flex items-center text-[0.55rem] leading-none transition-transform duration-150 group-hover:rotate-180"
+          >
+            ▲
+          </span>
+        </p>
+        <div
+          class="powered-by-popup pointer-events-none absolute bottom-full left-0 pb-3 opacity-0 transition-all duration-150 group-hover:pointer-events-auto group-hover:opacity-100 sm:left-auto sm:right-0"
         >
-        <span class="inline-flex items-center text-[0.5rem] leading-none transition-transform duration-150 group-hover:rotate-180">▲</span>
-      </p>
-      <div class="powered-by-popup absolute bottom-full right-0 pb-3 opacity-0 transition-all duration-150 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-        <div class="flex gap-2 rounded-md bg-background/90 px-3 py-1.5 shadow-lg ring-1 ring-foreground/10 backdrop-blur">
-          <a href="https://ryze.pages.dev" target="_blank" class="hover:text-accent whitespace-nowrap" aria-label="Ryze site">Ryze</a>
-          <span class="text-foreground/20">·</span>
-          <a href="https://chatgpt.com" target="_blank" class="hover:text-accent whitespace-nowrap" aria-label="ChatGPT site">ChatGPT</a>
-          <span class="text-foreground/20">·</span>
-          <a href="https://claude.ai" target="_blank" class="hover:text-accent whitespace-nowrap" aria-label="Claude site">Claude</a>
-          <span class="text-foreground/20">·</span>
-          <a href="https://github.com/Augists" target="_blank" class="hover:text-accent whitespace-nowrap" aria-label="Augists GitHub">Augists</a>
+          <div
+            class="editorial-rule-soft flex gap-2.5 border bg-surface px-3.5 py-2 font-mono text-xs text-foreground shadow-sm"
+          >
+            <a href="https://ryze.pages.dev" target="_blank" rel="noopener noreferrer" class="hover:text-accent whitespace-nowrap">Ryze</a>
+            <span class="opacity-30">·</span>
+            <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" class="hover:text-accent whitespace-nowrap">ChatGPT</a>
+            <span class="opacity-30">·</span>
+            <a href="https://claude.ai" target="_blank" rel="noopener noreferrer" class="hover:text-accent whitespace-nowrap">Claude</a>
+            <span class="opacity-30">·</span>
+            <a href="https://github.com/Augists" target="_blank" rel="noopener noreferrer" class="hover:text-accent whitespace-nowrap">Augists</a>
+          </div>
         </div>
       </div>
     </div>
+
+    <Socials />
   </div>
 </footer>
 
 <style>
-  /* safe triangle: invisible bridge from trigger to popup edges */
   .powered-by-popup::after {
     content: "";
     position: absolute;
@@ -44,6 +57,5 @@ const year = new Date().getFullYear();
     right: 0;
     width: 100%;
     height: 0.75rem;
-    clip-path: polygon(100% 100%, 0% 0%, 100% 0%);
   }
 </style>

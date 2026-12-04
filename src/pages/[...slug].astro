@@ -4,20 +4,43 @@ import BlogLayout from "../layouts/BlogLayout.astro";
 import type { BlogType } from "../content.config";
 
 export async function getStaticPaths() {
-  const blogs: BlogType[] = await getCollection("posts");
-  const blogs_ = blogs.map((blog) => {
-    const words = (blog.body ?? "").split(/\s+/).filter(Boolean).length;
-    const minutes = Math.ceil(words / 200);
+  const blogs: BlogType[] = (await getCollection("posts")).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+
+  const blogsWithTime = blogs.map((blog) => {
+    const text = blog.body ?? "";
+    const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length;
+    const latin = text
+      .replace(/[\u4e00-\u9fa5]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean).length;
+    const minutes = Math.max(1, Math.ceil((cjk + latin) / 300));
 
     return { ...blog, data: { ...blog.data, readTime: minutes } };
   });
-  return blogs_.map((blog: BlogType) => ({
-    params: { slug: blog.slug },
-    props: { blog },
-  }));
+
+  return blogsWithTime.map((blog: BlogType, index: number) => {
+    const newer = index > 0 ? blogsWithTime[index - 1] : null;
+    const older =
+      index < blogsWithTime.length - 1 ? blogsWithTime[index + 1] : null;
+
+    return {
+      params: { slug: blog.slug },
+      props: {
+        blog,
+        prevPost: older
+          ? { title: older.data.title, slug: older.slug, date: older.data.date }
+          : null,
+        nextPost: newer
+          ? { title: newer.data.title, slug: newer.slug, date: newer.data.date }
+          : null,
+      },
+    };
+  });
 }
 
-const { blog } = Astro.props;
+const { blog, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(blog);
 ---
 
@@ -26,6 +49,8 @@ const { Content, headings } = await render(blog);
   headings={headings}
   readTime={blog.data.readTime}
   slug={blog.slug}
+  prevPost={prevPost}
+  nextPost={nextPost}
 >
   <Content />
 </BlogLayout>

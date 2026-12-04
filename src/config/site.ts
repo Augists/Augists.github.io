@@ -25,6 +25,7 @@ export const siteConfig = {
     { label: "归档", href: "/archive/1" },
     { label: "标签", href: "/tags" },
     { label: "友链", href: "/links" },
+    { label: "画廊", href: "/gallery" },
     { label: "关于", href: "/about" },
   ],
   socials: [

@@ -4,29 +4,52 @@ import Navigation from "./Navigation.astro";
 import IconMail from "../assets/icons/mail.svg";
 import IconRss from "../assets/icons/rss.svg";
 import { siteConfig } from "../config/site";
+const currentYear = new Date().getFullYear();
 ---
 
-<header
-  class="header-margin sticky top-0 z-0 flex items-center justify-between"
->
-  <a
-    href="/"
-    class:list={[
-      "text-xl tracking-wider select-none",
-      Astro.url.pathname === "/" ? "text-accent font-semibold" : "",
-    ]}>{siteConfig.title}</a
-  >
-  <div class="flex items-center justify-center gap-6">
-    <Navigation />
+<header class="editorial-rule sticky top-0 z-30 border-b-[1.5px] bg-background/95 backdrop-blur-sm">
+  <div class="editorial-wrap">
+    <div
+      class="editorial-rule-soft hidden sm:flex items-center justify-between gap-4 border-b py-2 font-mono text-[0.7rem] tracking-[0.08em] uppercase text-muted select-none"
+    >
+      <span>{siteConfig.title.toUpperCase()} DIGITAL JOURNAL · VOL. {currentYear}</span>
+      <span>NETWORK VERIFICATION / CODE / PHOTOGRAPHY / ESSAYS</span>
+    </div>
 
-    <div class="flex items-center justify-center gap-4">
-      <ThemeToggle client:idle />
-      <a href="/subscribe" aria-label="邮件订阅" title="邮件订阅">
-        <IconMail class="active-foreground size-5" />
-      </a>
-      <a href="/rss.xml" aria-label="rss" title="rss"
-        ><IconRss class="active-foreground size-5" /></a
+    <div class="flex flex-wrap items-center justify-between gap-y-3 gap-x-5 py-3.5 sm:py-4">
+      <a
+        href="/"
+        class="group inline-flex items-center gap-2 font-display text-[1.35rem] sm:text-[1.45rem] font-bold tracking-[-0.04em] text-foreground select-none"
       >
+        <span
+          class="inline-block size-2.5 rounded-full bg-accent transition-transform duration-200 group-hover:scale-125"
+        ></span>
+        <span>{siteConfig.title.toUpperCase()}</span>
+      </a>
+
+      <div class="order-3 w-full sm:order-2 sm:w-auto">
+        <Navigation />
+      </div>
+
+      <div class="order-2 flex items-center gap-2 sm:order-3">
+        <a
+          href="/subscribe"
+          aria-label="邮件订阅"
+          title="邮件订阅"
+          class="inline-flex size-8 items-center justify-center rounded-full border border-line-soft text-muted transition-colors hover:border-line hover:text-foreground"
+        >
+          <IconMail class="size-4" />
+        </a>
+        <a
+          href="/rss.xml"
+          aria-label="RSS"
+          title="RSS 订阅"
+          class="inline-flex size-8 items-center justify-center rounded-full border border-line-soft text-muted transition-colors hover:border-line hover:text-foreground"
+        >
+          <IconRss class="size-4" />
+        </a>
+        <ThemeToggle client:idle />
+      </div>
     </div>
   </div>
 </header>

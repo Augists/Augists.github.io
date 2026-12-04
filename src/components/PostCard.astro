@@ -1,40 +1,45 @@
 ---
-const { title, date, url, tags = [] } = Astro.props;
-import IconArrowRight from "../assets/icons/arrow-right.svg";
+const { title, date, url, tags = [], index, readTime } = Astro.props;
+const numLabel =
+  typeof index === "number" ? String(index).padStart(2, "0") : "—";
 ---
 
-<a
-  href={url}
-  class="hover:bg-accent ring-background hover:ring-accent group animation flex h-full flex-col gap-2 rounded-lg shadow-lg ring-3 select-none hover:shadow-none hover:ring-3 active:ring-0 dark:shadow-2xl"
->
-  <div class="mx-4 mt-2 flex items-center justify-between gap-6">
-    <div class="flex items-center gap-3">
-      <h3
-        class="text-foreground group-hover:text-background animation self-start rounded-lg text-xl opacity-90 group-hover:font-semibold group-hover:tracking-wide"
-      >
-        {title}
-      </h3>
-    </div>
-    <div class="flex">
-      <p
-        class="animation mt-1 text-sm opacity-80 group-hover:text-[0rem] group-hover:opacity-0"
-      >
-        {date}
-      </p>
-      <IconArrowRight
-        class="stroke-background animation size-0 stroke-2 group-hover:size-6"
-      />
-    </div>
+<a href={url} class="index-row group">
+  <span
+    class="font-mono text-xs sm:text-[0.82rem] font-semibold text-muted transition-colors duration-150 group-hover:text-accent"
+  >
+    {numLabel}
+  </span>
+
+  <div class="min-w-0">
+    <h3
+      class="font-display text-base sm:text-[1.08rem] font-semibold leading-snug text-foreground transition-colors duration-150 group-hover:text-accent"
+    >
+      {title}
+    </h3>
+    {
+      (tags.length > 0 || readTime) && (
+        <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[0.7rem] text-muted">
+          {tags.slice(0, 3).map((tag: string, i: number) => (
+            <span>
+              {i > 0 ? "/ " : ""}
+              {tag}
+            </span>
+          ))}
+          {readTime && <span>· {readTime} MIN</span>}
+        </div>
+      )
+    }
   </div>
-  <div>
-    <div class="mx-3 flex flex-wrap">
-      {
-        tags.map((tag: string) => (
-          <p class="ring-foreground bg-background animation mx-1 flex items-center gap-1 rounded-lg px-3 pb-0.5 text-[0rem] opacity-90 group-hover:mb-3 group-hover:text-sm">
-            {tag}
-          </p>
-        ))
-      }
-    </div>
-  </div>
+
+  <span class="font-mono text-xs text-muted whitespace-nowrap">
+    {date}
+  </span>
+
+  <span
+    aria-hidden="true"
+    class="hidden sm:inline font-mono text-sm text-muted transition-all duration-150 group-hover:translate-x-1 group-hover:text-accent"
+  >
+    →
+  </span>
 </a>

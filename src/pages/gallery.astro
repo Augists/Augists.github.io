@@ -1,0 +1,220 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config/site";
+import { galleryPhotos } from "../config/gallery";
+
+// Show newest / reliable OSS film & street series first, then earlier 2021 frames
+const orderedPhotos = [...galleryPhotos].reverse();
+const seriesList = [...new Set(orderedPhotos.map((p) => p.series))];
+---
+
+<BaseLayout
+  title="画廊"
+  description="Augists 的摄影作品与日常光影记录"
+  author={siteConfig.author}
+  url={`${siteConfig.url}/gallery`}
+>
+  <header class="editorial-rule border-b-[1.5px] pb-7 mb-8">
+    <div class="editorial-kicker mb-2">PHOTOGRAPHY &amp; FIELD FRAMES</div>
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <h1 class="editorial-h1">
+        GALLERY <span class="text-accent">/ 光影</span>
+      </h1>
+      <span class="font-mono text-xs text-muted" data-gallery-count>
+        {orderedPhotos.length} FRAMES
+      </span>
+    </div>
+    <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+      扫街大队、胶片与旅途片段。点击任意照片可全屏查看，支持方向键切换与 Esc 关闭。
+    </p>
+
+    <div class="mt-6 flex flex-wrap gap-2" data-gallery-filters>
+      <button type="button" class="editorial-pill is-active" data-series="ALL">
+        ALL ({orderedPhotos.length})
+      </button>
+      {
+        seriesList.map((series) => {
+          const count = orderedPhotos.filter((p) => p.series === series).length;
+          return (
+            <button type="button" class="editorial-pill" data-series={series}>
+              {series} ({count})
+            </button>
+          );
+        })
+      }
+    </div>
+  </header>
+
+  <div
+    class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+    data-gallery-grid
+  >
+    {
+      orderedPhotos.map((photo, index) => (
+        <figure
+          class="group border border-line-soft bg-surface p-2.5 transition-colors duration-150 hover:border-accent"
+          data-photo-card
+          data-series={photo.series}
+          data-src={photo.src}
+          data-index={index}
+        >
+          <button
+            type="button"
+            class="block aspect-[4/3] w-full overflow-hidden bg-surface-subtle text-left"
+            data-lightbox-trigger
+            aria-label={`查看大图 ${String(index + 1).padStart(3, "0")}`}
+          >
+            <img
+              src={photo.src}
+              alt={`${photo.series} #${index + 1}`}
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              class="block size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              onerror="this.closest('[data-photo-card]').setAttribute('data-broken','1');this.closest('[data-photo-card]').style.display='none';"
+            />
+          </button>
+          <figcaption class="mt-2.5 flex items-center justify-between gap-2 px-0.5 font-mono text-[0.7rem] text-muted">
+            <span>NO. {String(index + 1).padStart(3, "0")}</span>
+            <span class="truncate">{photo.series}</span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+    data-lightbox
+    role="dialog"
+    aria-modal="true"
+    aria-label="图片预览"
+  >
+    <button
+      type="button"
+      data-lightbox-close
+      class="absolute top-5 right-5 rounded-full border border-white/30 px-4 py-1.5 font-mono text-xs text-white transition-colors hover:bg-white hover:text-black"
+    >
+      ESC · CLOSE
+    </button>
+    <button
+      type="button"
+      data-lightbox-prev
+      aria-label="上一张"
+      class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border border-white/25 px-3.5 py-2 font-mono text-sm text-white transition-colors hover:bg-white hover:text-black"
+    >
+      ←
+    </button>
+    <div class="flex max-h-[88vh] max-w-[90vw] flex-col items-center gap-3">
+      <img
+        src=""
+        alt=""
+        data-lightbox-img
+        referrerpolicy="no-referrer"
+        class="max-h-[80vh] max-w-full object-contain border border-white/15"
+      />
+      <p class="font-mono text-xs text-white/75" data-lightbox-cap></p>
+    </div>
+    <button
+      type="button"
+      data-lightbox-next
+      aria-label="下一张"
+      class="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border border-white/25 px-3.5 py-2 font-mono text-sm text-white transition-colors hover:bg-white hover:text-black"
+    >
+      →
+    </button>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const filterButtons = Array.from(
+      document.querySelectorAll("[data-gallery-filters] [data-series]"),
+    );
+    const cards = Array.from(document.querySelectorAll("[data-photo-card]"));
+    const countEl = document.querySelector("[data-gallery-count]");
+
+    let activeSeries = "ALL";
+
+    const getVisibleCards = () =>
+      cards.filter(
+        (c) =>
+          c.getAttribute("data-broken") !== "1" &&
+          (activeSeries === "ALL" || c.getAttribute("data-series") === activeSeries),
+      );
+
+    const applyFilter = (series) => {
+      activeSeries = series;
+      filterButtons.forEach((b) =>
+        b.classList.toggle("is-active", b.getAttribute("data-series") === series),
+      );
+      let visibleCount = 0;
+      cards.forEach((c) => {
+        if (c.getAttribute("data-broken") === "1") {
+          c.style.display = "none";
+          return;
+        }
+        const match = series === "ALL" || c.getAttribute("data-series") === series;
+        c.style.display = match ? "" : "none";
+        if (match) visibleCount += 1;
+      });
+      if (countEl) countEl.textContent = `${visibleCount} FRAMES`;
+    };
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyFilter(btn.getAttribute("data-series") || "ALL");
+      });
+    });
+
+    // Lightbox
+    const modal = document.querySelector("[data-lightbox]");
+    const imgEl = document.querySelector("[data-lightbox-img]");
+    const capEl = document.querySelector("[data-lightbox-cap]");
+    let currentIdx = -1;
+
+    const showAt = (idx) => {
+      const list = getVisibleCards();
+      if (!list.length || !modal || !imgEl || !capEl) return;
+      currentIdx = (idx + list.length) % list.length;
+      const card = list[currentIdx];
+      imgEl.src = card.getAttribute("data-src") || "";
+      capEl.textContent = `${String(currentIdx + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")} · ${card.getAttribute("data-series") || ""}`;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    };
+
+    const closeModal = () => {
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    };
+
+    cards.forEach((card) => {
+      const trigger = card.querySelector("[data-lightbox-trigger]");
+      trigger?.addEventListener("click", () => {
+        const list = getVisibleCards();
+        const idx = list.indexOf(card);
+        if (idx >= 0) showAt(idx);
+      });
+    });
+
+    document.querySelector("[data-lightbox-close]")?.addEventListener("click", closeModal);
+    document.querySelector("[data-lightbox-prev]")?.addEventListener("click", () => showAt(currentIdx - 1));
+    document.querySelector("[data-lightbox-next]")?.addEventListener("click", () => showAt(currentIdx + 1));
+
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!modal || modal.classList.contains("hidden")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft") showAt(currentIdx - 1);
+      if (e.key === "ArrowRight") showAt(currentIdx + 1);
+    });
+  })();
+</script>

@@ -25,13 +25,22 @@ export async function getStaticPaths({ paginate }: { paginate: any }) {
       );
 
     return paginate(filteredBlogs, {
-      params: { year },
-      pageSize: 6,
+      params: { year: String(year) },
+      pageSize: 15,
     });
   });
 }
 
-const { page } = Astro.props as { page: { data: BlogType[] } };
+const { page } = Astro.props as {
+  page: {
+    data: BlogType[];
+    currentPage: number;
+    lastPage: number;
+    total: number;
+    size: number;
+    url: { prev?: string; next?: string };
+  };
+};
 const { year } = Astro.params as { year: string };
 ---
 
