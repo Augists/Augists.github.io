@@ -14,8 +14,9 @@ const hasConfig =
   <div class="editorial-kicker mb-4">DISCUSSION</div>
   {
     hasConfig ? (
-      <script
-        src="https://giscus.app/client.js"
+      <div
+        class="giscus-host"
+        data-giscus-host
         data-repo={giscus.repo}
         data-repo-id={giscus.repoId}
         data-category={giscus.category}
@@ -25,11 +26,8 @@ const hasConfig =
         data-emit-metadata={giscus.emitMetadata || "0"}
         data-input-position={giscus.inputPosition || "top"}
         data-lang={giscus.lang || "zh-CN"}
-        data-theme="light"
         data-strict={giscus.strict || "0"}
         data-loading={giscus.loading || "lazy"}
-        crossorigin="anonymous"
-        async
       />
     ) : (
       <div class="border border-dashed border-line-soft bg-surface px-5 py-6 font-mono text-xs text-muted">
@@ -39,38 +37,107 @@ const hasConfig =
   }
 </section>
 
-<script is:inline>
-  (() => {
-    const lightTheme = "light";
-    const darkTheme = "dark";
-    const origin = "https://giscus.app";
+{
+  hasConfig && (
+    <script is:inline>
+      (() => {
+        const host = document.querySelector("[data-giscus-host]");
+        if (!host) return;
 
-    const setGiscusTheme = () => {
-      const iframe = document.querySelector("iframe.giscus-frame");
-      if (!iframe) return;
-      const isDark = document.documentElement.classList.contains("dark");
-      iframe.contentWindow?.postMessage(
-        {
-          giscus: {
-            setConfig: {
-              theme: isDark ? darkTheme : lightTheme,
+        const origin = "https://giscus.app";
+        const getGiscusTheme = () =>
+          document.documentElement.classList.contains("dark")
+            ? "transparent_dark"
+            : "light";
+
+        let syncedTheme = getGiscusTheme();
+
+        const sendTheme = (force = false) => {
+          const iframe = host.querySelector("iframe.giscus-frame");
+          if (!iframe || !iframe.contentWindow) return;
+          const nextTheme = getGiscusTheme();
+          if (!force && nextTheme === syncedTheme) return;
+          iframe.contentWindow.postMessage(
+            {
+              giscus: {
+                setConfig: {
+                  theme: nextTheme,
+                },
+              },
             },
+            origin,
+          );
+          syncedTheme = nextTheme;
+        };
+
+        // Inject Giscus with the active theme so lazy-loaded iframes start in dark mode directly
+        if (!host.querySelector("script[src*='giscus.app']")) {
+          const script = document.createElement("script");
+          script.src = "https://giscus.app/client.js";
+          script.async = true;
+          script.crossOrigin = "anonymous";
+
+          const attrs = [
+            "repo",
+            "repo-id",
+            "category",
+            "category-id",
+            "mapping",
+            "reactions-enabled",
+            "emit-metadata",
+            "input-position",
+            "lang",
+            "strict",
+            "loading",
+          ];
+          for (const attr of attrs) {
+            const val = host.getAttribute(`data-${attr}`);
+            if (val !== null) {
+              script.setAttribute(`data-${attr}`, val);
+            }
+          }
+          script.setAttribute("data-theme", syncedTheme);
+          host.appendChild(script);
+        }
+
+        // Sync if theme changes after mount
+        const observer = new MutationObserver(() => sendTheme(false));
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+
+        // Also sync once Giscus finishes lazy-loading and emits its first message
+        const onMessage = (event) => {
+          if (event.origin !== origin) return;
+          if (!event.data || typeof event.data !== "object" || !event.data.giscus)
+            return;
+          sendTheme(false);
+        };
+        window.addEventListener("message", onMessage);
+
+        // If user toggled theme before iframe finished loading, sync on iframe load too
+        const hostObserver = new MutationObserver(() => {
+          const iframe = host.querySelector("iframe.giscus-frame");
+          if (iframe) {
+            iframe.addEventListener("load", () => sendTheme(true), {
+              once: true,
+            });
+            hostObserver.disconnect();
+          }
+        });
+        hostObserver.observe(host, { childList: true, subtree: true });
+
+        window.addEventListener(
+          "astro:before-swap",
+          () => {
+            observer.disconnect();
+            hostObserver.disconnect();
+            window.removeEventListener("message", onMessage);
           },
-        },
-        origin,
-      );
-    };
-
-    const observer = new MutationObserver(setGiscusTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    window.addEventListener("load", setGiscusTheme, { once: true });
-    window.addEventListener("astro:after-swap", setGiscusTheme);
-    window.addEventListener("astro:before-swap", () => observer.disconnect(), {
-      once: true,
-    });
-  })();
-</script>
+          { once: true },
+        );
+      })();
+    </script>
+  )
+}
