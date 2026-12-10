@@ -28,10 +28,10 @@ const year = new Date().getFullYear();
           </span>
         </p>
         <div
-          class="powered-by-popup pointer-events-none absolute bottom-full left-0 pb-3 opacity-0 transition-all duration-150 group-hover:pointer-events-auto group-hover:opacity-100 sm:left-auto sm:right-0"
+          class="powered-by-popup pointer-events-none invisible absolute right-0 bottom-full pb-3 opacity-0 transition-all duration-150 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100"
         >
           <div
-            class="editorial-rule-soft flex gap-2.5 border bg-surface px-3.5 py-2 font-mono text-xs text-foreground shadow-sm"
+            class="editorial-rule-soft flex max-w-[calc(100vw-2.5rem)] flex-wrap justify-end gap-x-2.5 gap-y-1 border bg-surface px-3.5 py-2 font-mono text-xs text-foreground shadow-sm"
           >
             <a href="https://ryze.pages.dev" target="_blank" rel="noopener noreferrer" class="hover:text-accent whitespace-nowrap">Ryze</a>
             <span class="opacity-30">·</span>

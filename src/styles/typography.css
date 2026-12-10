@@ -445,6 +445,7 @@
       background-color: var(--accent-soft);
       color: var(--accent);
       border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+      overflow-wrap: anywhere;
     }
 
     /* Code Frame Wrapper (enhanced by BlogLayout script) */
@@ -534,8 +535,9 @@
       margin: 2rem 0;
       padding: 1.4rem;
       display: flex;
-      justify-content: center;
+      justify-content: safe center;
       overflow-x: auto;
+      max-width: 100%;
       background-color: var(--surface);
       border: 1px solid var(--line-soft);
     }
@@ -579,9 +581,10 @@
       border: 1px solid var(--line-soft);
       background-color: var(--surface);
     }
-    @media (max-width: 768px) {
+    @media (max-width: 1024px) {
       table {
         display: block;
+        max-width: 100%;
         overflow-x: auto;
       }
     }

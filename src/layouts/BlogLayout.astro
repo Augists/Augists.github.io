@@ -93,7 +93,7 @@ const dateFormatted = frontmatter.date.toISOString().slice(0, 10);
     </header>
 
     <div class="grid grid-cols-1 gap-10 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-12 items-start">
-      <aside class="lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-1 space-y-5">
+      <aside class="min-w-0 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-1 space-y-5">
         <div class="border border-line-soft bg-surface p-5">
           <Title frontmatter={frontmatter} readTime={readTime} slug={slug} />
         </div>

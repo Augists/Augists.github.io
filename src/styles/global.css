@@ -86,7 +86,7 @@
   body {
     --z-old: 1;
     --z-new: 2;
-    @apply bg-background text-foreground min-h-screen transition-colors duration-200;
+    @apply bg-background text-foreground min-h-screen overflow-x-clip transition-colors duration-200;
   }
 
   .dark {
