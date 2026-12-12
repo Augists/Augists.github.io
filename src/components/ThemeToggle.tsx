@@ -15,18 +15,22 @@ export default function ThemeToggle() {
           ? "dark"
           : "light";
     setTheme(initialTheme);
-    document.documentElement.classList.toggle(
-      "light",
-      initialTheme === "light",
-    );
-    document.documentElement.classList.toggle("dark", initialTheme === "dark");
+    if (document.documentElement.dataset.ui !== "tui") {
+      document.documentElement.classList.toggle(
+        "light",
+        initialTheme === "light",
+      );
+      document.documentElement.classList.toggle("dark", initialTheme === "dark");
+    }
   }, []);
 
   useEffect(() => {
     if (!theme) return;
     localStorage.setItem("theme", theme);
-    document.documentElement.classList.toggle("light", theme === "light");
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    if (document.documentElement.dataset.ui !== "tui") {
+      document.documentElement.classList.toggle("light", theme === "light");
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    }
   }, [theme]);
 
   const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {

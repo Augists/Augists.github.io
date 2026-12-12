@@ -5,6 +5,10 @@ export const siteConfig = {
     "记录开发、随想与生活的个人博客。Less is more，写给自己，也分享给偶然路过的你。",
   author: "Augists",
   url: "https://augists.top",
+  uiRollout: {
+    desktopTuiProbability: 0.85,
+    mobileTuiProbability: 0.15,
+  },
   comments: {
     provider: "giscus",
     giscus: {

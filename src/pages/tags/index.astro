@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import TuiTagsSplit from "../../components/TuiTagsSplit.astro";
 import type { BlogType } from "../../content.config";
 import { siteConfig } from "../../config/site";
 
@@ -25,33 +26,37 @@ const sortedTags = Object.entries(counts).sort((a, b) => {
   author={siteConfig.author}
   url={`${siteConfig.url}/tags`}
 >
-  <header class="editorial-rule border-b-[1.5px] pb-7 mb-9">
-    <div class="editorial-kicker mb-2">TAXONOMY &amp; INDEX</div>
-    <div class="flex flex-wrap items-baseline justify-between gap-4">
-      <h1 class="editorial-h1">
-        TOPICS <span class="text-accent">/ 标签</span>
-      </h1>
-      <span class="font-mono text-xs text-muted">
-        {sortedTags.length} TOPICS · {blogs.length} POSTS
-      </span>
-    </div>
-    <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-      按文章频次排列的全部主题索引，点击任意标签即可浏览该主题下的所有内容。
-    </p>
-  </header>
+  <div data-classic-only>
+    <header class="editorial-rule border-b-[1.5px] pb-7 mb-9">
+      <div class="editorial-kicker mb-2">TAXONOMY &amp; INDEX</div>
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 class="editorial-h1">
+          TOPICS <span class="text-accent">/ 标签</span>
+        </h1>
+        <span class="font-mono text-xs text-muted">
+          {sortedTags.length} TOPICS · {blogs.length} POSTS
+        </span>
+      </div>
+      <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+        按文章频次排列的全部主题索引，点击任意标签即可浏览该主题下的所有内容。
+      </p>
+    </header>
 
-  <div class="flex flex-wrap gap-2.5 sm:gap-3">
-    {
-      sortedTags.map(([tag, count]) => (
-        <a
-          href={`/tags/${encodeURIComponent(tag)}/1`}
-          class="editorial-pill text-[0.82rem] text-foreground hover:border-accent hover:bg-accent hover:text-accent-ink"
-          title={`${tag} · ${count} 篇`}
-        >
-          <span>{tag}</span>
-          <span class="opacity-55">({count})</span>
-        </a>
-      ))
-    }
+    <div class="flex flex-wrap gap-2.5 sm:gap-3">
+      {
+        sortedTags.map(([tag, count]) => (
+          <a
+            href={`/tags/${encodeURIComponent(tag)}/1`}
+            class="editorial-pill text-[0.82rem] text-foreground hover:border-accent hover:bg-accent hover:text-accent-ink"
+            title={`${tag} · ${count} 篇`}
+          >
+            <span>{tag}</span>
+            <span class="opacity-55">({count})</span>
+          </a>
+        ))
+      }
+    </div>
   </div>
+
+  <TuiTagsSplit />
 </BaseLayout>

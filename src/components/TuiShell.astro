@@ -1,0 +1,1023 @@
+---
+import { siteConfig } from "../config/site";
+
+interface Props {
+  pathname: string;
+  pageTitle?: string;
+  isArticle?: boolean;
+}
+
+const { pathname, pageTitle = siteConfig.title, isArticle = false } = Astro.props;
+
+const cleanPath = pathname.replace(/\/+$/, "") || "/";
+const activeWin = isArticle
+  ? "article"
+  : cleanPath === "/"
+    ? "dashboard"
+    : cleanPath.startsWith("/archive")
+      ? "archive"
+      : cleanPath.startsWith("/tags")
+        ? "tags"
+        : cleanPath.startsWith("/gallery")
+          ? "gallery"
+          : cleanPath.startsWith("/links")
+            ? "links"
+            : cleanPath.startsWith("/about")
+              ? "about"
+              : cleanPath.startsWith("/subscribe")
+                ? "subscribe"
+                : "404";
+
+const desktopProb = siteConfig.uiRollout.desktopTuiProbability;
+const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
+---
+
+<!-- Top Tmux 8-Window Bar -->
+<header class="tui-topbar" data-tui-only>
+  <div class="tui-topbar-left">
+    <a class="tui-brand" href="/" title="返回 0::home">
+      <span class="nf">&#xebc8;</span>AUGISTS
+    </a>
+    <a class:list={["tui-win", activeWin === "dashboard" && "active"]} href="/" data-tui-win="dashboard" title="Alt+0 · 首页看板">
+      <span class="nf">&#xf015;</span><span class="idx">0::</span>home
+    </a>
+    {
+      isArticle && (
+        <a class="tui-win active" href={pathname} data-tui-win="article" title="当前文章 [Z]">
+          <span class="nf">&#xf48a;</span><span class="idx">1::</span>post<span class="zbadge">[Z]</span>
+        </a>
+      )
+    }
+    <a class:list={["tui-win", activeWin === "archive" && "active"]} href="/archive/1" data-tui-win="archive" title="Alt+2 · 归档">
+      <span class="nf">&#xea98;</span><span class="idx">2::</span>archive
+    </a>
+    <a class:list={["tui-win", activeWin === "tags" && "active"]} href="/tags" data-tui-win="tags" title="Alt+3 · 标签">
+      <span class="nf">&#xf02c;</span><span class="idx">3::</span>tags
+    </a>
+    <a class:list={["tui-win", activeWin === "gallery" && "active"]} href="/gallery" data-tui-win="gallery" title="Alt+4 · 光影画廊">
+      <span class="nf">&#xf030;</span><span class="idx">4::</span>gallery
+    </a>
+    <a class:list={["tui-win", activeWin === "links" && "active"]} href="/links" data-tui-win="links" title="Alt+5 · 友链">
+      <span class="nf">&#xf0c1;</span><span class="idx">5::</span>links
+    </a>
+    <a class:list={["tui-win", activeWin === "about" && "active"]} href="/about" data-tui-win="about" title="Alt+6 · 关于">
+      <span class="nf">&#xf007;</span><span class="idx">6::</span>about
+    </a>
+    <a class:list={["tui-win", activeWin === "subscribe" && "active"]} href="/subscribe" data-tui-win="subscribe" title="Alt+7 · 订阅与 RSS">
+      <span class="nf">&#xf09e;</span><span class="idx">7::</span>sub
+    </a>
+  </div>
+  <div class="tui-topbar-right">
+    <button type="button" class="top-chip" id="tuiPaletteBtn" title="全局模糊跳转 (Ctrl+K)">
+      <span class="nf">&#xf002;</span>Ctrl+K
+    </button>
+    <button type="button" class="top-chip on" id="tuiTopLigaBtn" title="开关 Maple Mono 连字 (L)">
+      calt::ON
+    </button>
+    <button type="button" class="top-chip" id="tuiTopProseBtn" title="切换文章正文字体 (:font)">
+      font::maple
+    </button>
+    <button type="button" class="top-chip" id="tuiSwitchClassicBtn" title="切换到原版 Editorial 前端 (:classic)">
+      classic
+    </button>
+    <button type="button" class="top-chip" id="tuiHelpTopBtn" style="color:var(--t-amber)" title="键盘与鼠标指南 (? 或 ？)">
+      <span class="nf">&#xf11c;</span>?
+    </button>
+  </div>
+</header>
+
+<!-- Quick Jump Palette (Ctrl+K) -->
+<div class="tui-palette-backdrop" id="tuiPaletteModal" data-tui-only>
+  <div class="tui-palette-box">
+    <div class="tui-palette-head">
+      <span class="nf" style="color:var(--t-blue)">&#xf002;</span>
+      <input
+        class="tui-palette-input"
+        id="tuiPaletteInput"
+        type="text"
+        placeholder="全局模糊跳转：输入文章标题、标签、年份或窗口名..."
+        autocomplete="off"
+      />
+      <button type="button" id="tuiPaletteCloseBtn" style="color:var(--tui-muted);font-size:12px;">[Esc]</button>
+    </div>
+    <div class="tui-palette-list" id="tuiPaletteList"></div>
+    <div class="tui-palette-foot">
+      <span>↑/↓ 或 Ctrl+N/P 选择 · Enter 跳转</span>
+      <span>Ctrl+K / :find</span>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Right-Click TUI Context Menu -->
+<div class="tui-ctx-menu" id="tuiCtxMenu" data-tui-only>
+  <button type="button" class="tui-ctx-item" data-ctx="palette"><span><span class="nf">&#xf002;</span>全局快速跳转</span><span class="tui-ctx-key">Ctrl+K</span></button>
+  <button type="button" class="tui-ctx-item" data-ctx="home"><span><span class="nf">&#xf015;</span>返回首页看板</span><span class="tui-ctx-key">Alt+0</span></button>
+  <button type="button" class="tui-ctx-item" data-ctx="top"><span><span class="nf">&#xf077;</span>回到页面顶部</span><span class="tui-ctx-key">gg</span></button>
+  <div class="tui-ctx-sep"></div>
+  <button type="button" class="tui-ctx-item" data-ctx="scheme"><span><span class="nf">&#xf03d8;</span>切换配色方案</span><span class="tui-ctx-key">:colo</span></button>
+  <button type="button" class="tui-ctx-item" data-ctx="liga"><span><span class="nf">&#xf0e7;</span>开关 Maple 连字</span><span class="tui-ctx-key">L</span></button>
+  <button type="button" class="tui-ctx-item" data-ctx="font"><span><span class="nf">&#xf48a;</span>切换正文字体</span><span class="tui-ctx-key">:font</span></button>
+  <button type="button" class="tui-ctx-item" data-ctx="classic"><span><span class="nf">&#xf405;</span>切回旧版前端</span><span class="tui-ctx-key">:classic</span></button>
+  <div class="tui-ctx-sep"></div>
+  <button type="button" class="tui-ctx-item" data-ctx="help"><span><span class="nf">&#xf11c;</span>快捷键与鼠标指南</span><span class="tui-ctx-key">?</span></button>
+</div>
+
+<!-- Wildmenu Popup -->
+<div class="tui-wildmenu" id="tuiWildmenu" data-tui-only></div>
+
+<!-- Fixed 2-Row Neovim Powerline Bottom Dock -->
+<footer
+  class="nvim-dock"
+  data-tui-only
+  data-active-win={activeWin}
+  data-page-title={pageTitle}
+  data-desktop-prob={desktopProb}
+  data-mobile-prob={mobileProb}
+>
+  <div class="nvim-statusline">
+    <div class="st-left">
+      <span class="mode-pill" id="tuiModePill"><span class="nf">&#xe6ae;</span>NORMAL</span>
+      <span class="pl-sep pl-mode-to-git" id="tuiPlModeSep">&#xe0b0;</span>
+      <span class="st-git st-hide-sm"><span class="nf">&#xe725;</span>astro</span>
+      <span class="pl-sep pl-git-to-buf st-hide-sm">&#xe0b0;</span>
+      <span class="st-seg bright" id="tuiStatusBuf">{activeWin} :: {cleanPath}</span>
+    </div>
+    <div class="st-right">
+      <button type="button" class="st-seg btn hidden" id="tuiBackTopBtn" title="回到顶部 (gg)">
+        <span class="nf">&#xf077;</span>top
+      </button>
+      <button type="button" class="st-seg btn st-hide-sm" id="tuiStatusLigaBtn" title="开关连字 (L)">
+        calt:ON
+      </button>
+      <span class="pl-sep pl-buf-to-colo">&#xe0b2;</span>
+      <button type="button" class="st-colo" id="tuiSchemeBtn" title="点击切换 6 套配色 (:colo)">
+        <span class="nf">&#xf03d8;</span>tokyonight
+      </button>
+      <span class="pl-sep pl-colo-to-pos">&#xe0b2;</span>
+      <span class="st-pos" id="tuiStatusPos">TOP</span>
+    </div>
+  </div>
+  <div class="nvim-cmdline">
+    <span class="cmd-prefix">:</span>
+    <input
+      class="cmd-input"
+      id="tuiCmdInput"
+      type="text"
+      placeholder="Ex 命令 (中文 ： 亦可触发): :colo gruvbox | :classic | :roll | :find | :help"
+      autocomplete="off"
+    />
+    <span class="cmd-echo" id="tuiCmdEcho">Ctrl+K 跳转 · gt/gT 切窗 · L 切连字 · :classic 切旧版 · ? 帮助</span>
+  </div>
+</footer>
+
+<!-- Help Modal -->
+<div class="tui-modal-backdrop" id="tuiHelpModal" data-tui-only>
+  <div class="tui-modal-box">
+    <div class="tui-modal-h">
+      <span><span class="nf">&#xe6ae;</span>:help augists-tui :: 键盘 &amp; 鼠标全指南</span>
+      <button type="button" id="tuiCloseHelpBtn" style="color:var(--t-red)">[Esc / q]</button>
+    </div>
+
+    <div class="tui-help-sec">
+      <div class="tui-help-sec-t">// 全局导航（支持中文输入法全角 ： / ？ 自动识别）</div>
+      <div class="tui-help-grid">
+        <span class="tui-help-k">gt / gT 或 ] / [</span><span class="tui-help-d">顺/逆序切换 Tmux 窗口（home / archive / tags / gallery / links / about / sub）</span>
+        <span class="tui-help-k">Alt + 0..7</span><span class="tui-help-d">直达对应编号页面（Alt+0 首页、Alt+1 最近文章、Alt+2 归档、Alt+3 标签...）</span>
+        <span class="tui-help-k">Ctrl+K / :find</span><span class="tui-help-d">全局模糊搜索所有文章、标签与页面</span>
+        <span class="tui-help-k">: 或 ：</span><span class="tui-help-d">进入底部 Ex 命令行（↑/↓ 历史命令，Tab Wildmenu 补全）</span>
+        <span class="tui-help-k">yy / L / :font</span><span class="tui-help-d">yy 复制当前页面链接；L 开关 Maple 连字；:font 切文章正文字体</span>
+        <span class="tui-help-k">:classic / :roll / ?</span><span class="tui-help-d">:classic 切回旧版前端；:roll 重新随机抽签；? 或 ？ 打开帮助</span>
+      </div>
+    </div>
+
+    <div class="tui-help-sec">
+      <div class="tui-help-sec-t">// 首页 Dashboard &amp; 列表页</div>
+      <div class="tui-help-grid">
+        <span class="tui-help-k">1..4 / h / l / Tab</span><span class="tui-help-d">在首页 4 个 Tmux 窗格间切换焦点；归档/标签页 h/l 翻页</span>
+        <span class="tui-help-k">j / k / ↑ / ↓</span><span class="tui-help-d">在首页、归档、标签、画廊、友链中移动光标</span>
+        <span class="tui-help-k">gg / G / Enter / Esc</span><span class="tui-help-d">首项 / 末项 / 打开高亮项 / 清空首页过滤</span>
+      </div>
+    </div>
+
+    <div class="tui-help-sec">
+      <div class="tui-help-sec-t">// 文章阅读 [Z] &amp; 鼠标增强</div>
+      <div class="tui-help-grid">
+        <span class="tui-help-k">j/k · Ctrl+d/u · d/u</span><span class="tui-help-d">平滑行滚动 / 半屏翻页滚动（Space 也可向下翻页）</span>
+        <span class="tui-help-k">[[ / ]] · t · c</span><span class="tui-help-d">跳上/下一节标题 · 折叠/展开侧边目录栏 · 直达 Giscus 评论区</span>
+        <span class="tui-help-k">p / n · q</span><span class="tui-help-d">上一篇 / 下一篇 · 关闭灯箱或智能返回上一页</span>
+        <span class="tui-help-k">空白右键 / 滚轮</span><span class="tui-help-d">空白处右键弹 TUI 菜单；画廊灯箱内滚轮切图；代码块右上角一键复制</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+(() => {
+  const SCHEMES = ["tokyonight", "gruvbox", "catppuccin", "nord", "phosphor", "alabaster"];
+  const NAV_WINDOWS = [
+    { key: "dashboard", label: "0::home", href: "/" },
+    { key: "archive", label: "2::archive", href: "/archive/1" },
+    { key: "tags", label: "3::tags", href: "/tags" },
+    { key: "gallery", label: "4::gallery", href: "/gallery" },
+    { key: "links", label: "5::links", href: "/links" },
+    { key: "about", label: "6::about", href: "/about" },
+    { key: "subscribe", label: "7::sub", href: "/subscribe" },
+  ];
+  const COMMANDS = [
+    { cmd: "colo tokyonight", desc: "Tokyo Night (暗)" },
+    { cmd: "colo gruvbox", desc: "Gruvbox Dark (暗)" },
+    { cmd: "colo catppuccin", desc: "Catppuccin Mocha (暗)" },
+    { cmd: "colo nord", desc: "Nord Frost (暗)" },
+    { cmd: "colo phosphor", desc: "CRT Phosphor (暗)" },
+    { cmd: "colo alabaster", desc: "Alabaster Paper (浅)" },
+    { cmd: "find", desc: "打开 Ctrl+K 全局跳转" },
+    { cmd: "liga", desc: "开关 Maple Mono 连字" },
+    { cmd: "font", desc: "切换文章正文字体" },
+    { cmd: "classic", desc: "切换到旧版 Editorial 前端" },
+    { cmd: "tui", desc: "切换到新版 Terminal 前端" },
+    { cmd: "roll", desc: "重新按设备概率随机抽签前端" },
+    { cmd: "home", desc: "前往 0::home" },
+    { cmd: "archive", desc: "前往 2::archive" },
+    { cmd: "tags", desc: "前往 3::tags" },
+    { cmd: "gallery", desc: "前往 4::gallery" },
+    { cmd: "links", desc: "前往 5::links" },
+    { cmd: "about", desc: "前往 6::about" },
+    { cmd: "sub", desc: "前往 7::sub" },
+    { cmd: "toc", desc: "文章页开关目录" },
+    { cmd: "comments", desc: "文章页跳到 Giscus 评论区" },
+    { cmd: "noh", desc: "清空首页搜索过滤" },
+    { cmd: "q", desc: "关闭弹窗 / 返回上一页" },
+    { cmd: "help", desc: "打开帮助面板" },
+  ];
+
+  const dock = document.querySelector(".nvim-dock");
+  if (!dock) return;
+
+  const activeWin = dock.getAttribute("data-active-win") || "dashboard";
+  const desktopProb = Number(dock.getAttribute("data-desktop-prob") || "0.85");
+  const mobileProb = Number(dock.getAttribute("data-mobile-prob") || "0.15");
+
+  const $ = (id) => document.getElementById(id);
+  const isTui = () => document.documentElement.dataset.ui === "tui";
+
+  let mode = "NORMAL";
+  let wildIdx = 0;
+  let cmdHistory = [];
+  let cmdHistPos = -1;
+  let pendingKey = null;
+  let pendingTimer = null;
+  let postsCache = null;
+  let paletteIdx = 0;
+  let listCursor = -1;
+
+  const setEcho = (msg, cls = "") => {
+    const el = $("tuiCmdEcho");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "cmd-echo" + (cls ? " " + cls : "");
+  };
+
+  const setMode = (m) => {
+    mode = m;
+    const pill = $("tuiModePill");
+    const sep = $("tuiPlModeSep");
+    if (!pill || !sep) return;
+    pill.innerHTML = `<span class="nf">&#xe6ae;</span>${m}`;
+    const mod = m === "COMMAND" ? " cmd" : m === "SEARCH" ? " search" : "";
+    pill.className = "mode-pill" + mod;
+    sep.className = "pl-sep pl-mode-to-git" + mod;
+  };
+
+  const syncDarkClassForTui = (scheme) => {
+    const isLight = scheme === "alabaster";
+    document.documentElement.classList.toggle("dark", !isLight);
+    document.documentElement.classList.toggle("light", isLight);
+  };
+
+  const syncDarkClassForClassic = () => {
+    const saved = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const t = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+    document.documentElement.classList.toggle("dark", t === "dark");
+    document.documentElement.classList.toggle("light", t === "light");
+  };
+
+  const setScheme = (name, silent = false) => {
+    if (!SCHEMES.includes(name)) {
+      setEcho(`[ERROR] E185: Cannot find color scheme '${name}'`, "err");
+      return;
+    }
+    document.documentElement.dataset.scheme = name;
+    try { localStorage.setItem("augists_tui_scheme", name); } catch {}
+    if (isTui()) syncDarkClassForTui(name);
+    const btn = $("tuiSchemeBtn");
+    if (btn) btn.innerHTML = `<span class="nf">&#xf03d8;</span>${name}`;
+    const sysVal = $("tuiSysThemeVal");
+    if (sysVal) sysVal.textContent = name;
+    if (!silent) setEcho(`colorscheme ==> ${name}`, "ok");
+  };
+
+  const cycleScheme = () => {
+    const cur = document.documentElement.dataset.scheme || "tokyonight";
+    const next = SCHEMES[(SCHEMES.indexOf(cur) + 1) % SCHEMES.length];
+    setScheme(next);
+  };
+
+  const applyLigaUI = (silent = false) => {
+    const on = document.documentElement.dataset.liga !== "off";
+    const label = on ? "ON" : "OFF";
+    const topBtn = $("tuiTopLigaBtn");
+    if (topBtn) {
+      topBtn.textContent = `calt::${label}`;
+      topBtn.classList.toggle("on", on);
+    }
+    const stBtn = $("tuiStatusLigaBtn");
+    if (stBtn) stBtn.textContent = `calt:${label}`;
+    const paneBtn = $("tuiPaneLigaBtn");
+    if (paneBtn) {
+      paneBtn.textContent = `[L: ${label}]`;
+      paneBtn.classList.toggle("off", !on);
+    }
+    if (!silent) setEcho(`Maple ligatures (calt + ss03) ==> ${label}`, on ? "ok" : "");
+  };
+
+  const toggleLiga = () => {
+    const next = document.documentElement.dataset.liga === "off" ? "on" : "off";
+    document.documentElement.dataset.liga = next;
+    try { localStorage.setItem("augists_tui_liga", next); } catch {}
+    applyLigaUI();
+  };
+
+  const applyProseUI = (silent = false) => {
+    const cur = document.documentElement.dataset.prose === "sans" ? "sans" : "maple";
+    const btn = $("tuiTopProseBtn");
+    if (btn) btn.textContent = `font::${cur}`;
+    if (!silent) setEcho(`article prose font ==> ${cur === "maple" ? "Maple Mono NF CN" : "Sans-Serif"}`, "ok");
+  };
+
+  const toggleProse = () => {
+    const next = document.documentElement.dataset.prose === "sans" ? "maple" : "sans";
+    document.documentElement.dataset.prose = next;
+    try { localStorage.setItem("augists_tui_prose", next); } catch {}
+    applyProseUI();
+  };
+
+  const toggleToc = () => {
+    if (activeWin !== "article") {
+      setEcho("[INFO] No TOC sidebar on this page");
+      return;
+    }
+    const next = document.documentElement.dataset.tocHidden === "true" ? "false" : "true";
+    document.documentElement.dataset.tocHidden = next;
+    try { localStorage.setItem("augists_tui_toc_hidden", next); } catch {}
+    setEcho(`outline sidebar ==> ${next === "true" ? "HIDDEN (full width)" : "VISIBLE"}`, "ok");
+  };
+
+  const yankUrl = () => {
+    const url = location.href;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(url).then(
+        () => setEcho(`Yanked URL ==> ${url}`, "ok"),
+        () => setEcho("[WARN] Clipboard unavailable", "err"),
+      );
+    } else {
+      setEcho(`[INFO] ${url}`);
+    }
+  };
+
+  const smartBack = () => {
+    if (activeWin === "article") {
+      if (document.referrer && document.referrer.startsWith(location.origin) && document.referrer !== location.href) {
+        history.back();
+      } else {
+        location.href = "/archive/1";
+      }
+    } else if (activeWin === "tags" && !document.getElementById("tuiTagsSplit")) {
+      location.href = "/tags";
+    } else if (activeWin === "archive" && /^\/archive\/\d{4}\//.test(location.pathname)) {
+      location.href = "/archive/1";
+    } else if (activeWin !== "dashboard") {
+      location.href = "/";
+    }
+  };
+
+  // Remember last visited article for Alt+1 quick resume
+  if (activeWin === "article") {
+    try { sessionStorage.setItem("augists_last_post", location.pathname); } catch {}
+    try {
+      if (localStorage.getItem("augists_tui_toc_hidden") === "true") {
+        document.documentElement.dataset.tocHidden = "true";
+      }
+    } catch {}
+  }
+
+  const switchFrontend = (target, reason = "") => {
+    document.documentElement.dataset.ui = target;
+    try { sessionStorage.setItem("augists_ui", target); } catch {}
+    if (target === "tui") {
+      syncDarkClassForTui(document.documentElement.dataset.scheme || "tokyonight");
+      setEcho(reason || "Switched ==> Terminal UI", "ok");
+    } else {
+      syncDarkClassForClassic();
+    }
+  };
+
+  const rollFrontend = () => {
+    const isMobile =
+      window.matchMedia("(max-width: 768px), (pointer: coarse)").matches ||
+      /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const p = isMobile ? mobileProb : desktopProb;
+    const r = Math.random();
+    const target = r < p ? "tui" : "classic";
+    switchFrontend(target, `Rolled (${r.toFixed(2)} < ${p}) ==> ${target}`);
+  };
+
+  /* Expose global API for Classic header switch & Dashboard */
+  window.__augistsTui = {
+    setEcho,
+    setMode,
+    setScheme,
+    cycleScheme,
+    toggleLiga,
+    toggleProse,
+    switchFrontend,
+    rollFrontend,
+    openPalette: () => openPalette(),
+    updateStatusPos: (txt) => { const el = $("tuiStatusPos"); if (el) el.textContent = txt; },
+    updateStatusBuf: (txt) => { const el = $("tuiStatusBuf"); if (el) el.textContent = txt; },
+  };
+
+  /* ── Quick Jump Palette (Ctrl+K) ── */
+  const fetchPosts = async () => {
+    if (postsCache) return postsCache;
+    try {
+      const res = await fetch("/archive/posts.json");
+      const data = await res.json();
+      postsCache = Array.isArray(data.posts) ? data.posts : [];
+    } catch {
+      postsCache = [];
+    }
+    return postsCache;
+  };
+
+  const getPaletteItems = () => {
+    const q = ($("tuiPaletteInput")?.value || "").trim().toLowerCase();
+    const winItems = NAV_WINDOWS.map((w) => ({
+      kind: "[WIN]",
+      cls: "info",
+      label: w.label,
+      sub: "切换窗口",
+      href: w.href,
+    }));
+    const postItems = (postsCache || []).map((p) => ({
+      kind: p.tags?.[0] ? `[${p.tags[0]}]` : "[POST]",
+      cls: p.tags?.[0] === "ERROR" ? "err" : "note",
+      label: p.title,
+      sub: `${String(p.date || "").slice(0, 10)} · ${(p.tags || []).slice(0, 2).join(", ")}`,
+      href: `/${p.slug}`,
+    }));
+    const all = [...winItems, ...postItems];
+    if (!q) return all.slice(0, 30);
+    return all
+      .filter((it) => it.label.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.kind.toLowerCase().includes(q))
+      .slice(0, 40);
+  };
+
+  const renderPalette = () => {
+    const box = $("tuiPaletteList");
+    if (!box) return;
+    const items = getPaletteItems();
+    if (paletteIdx >= items.length) paletteIdx = Math.max(0, items.length - 1);
+    if (!items.length) {
+      box.innerHTML = `<div class="tui-empty" style="padding:16px">[WARN] 0 matches</div>`;
+      return;
+    }
+    box.innerHTML = items
+      .map(
+        (it, i) => `
+        <a class="tui-palette-item ${i === paletteIdx ? "cursor" : ""}" href="${it.href}" data-pi="${i}">
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <span class="mtag ${it.cls}" style="margin-right:8px">${it.kind}</span>${it.label}
+          </span>
+          <span style="color:var(--tui-muted);font-size:11.5px;white-space:nowrap">${it.sub}</span>
+        </a>`,
+      )
+      .join("");
+  };
+
+  const openPalette = async () => {
+    const modal = $("tuiPaletteModal");
+    if (!modal) return;
+    modal.classList.add("open");
+    setMode("SEARCH");
+    paletteIdx = 0;
+    const inp = $("tuiPaletteInput");
+    if (inp) {
+      inp.value = "";
+      setTimeout(() => inp.focus(), 10);
+    }
+    renderPalette();
+    await fetchPosts();
+    renderPalette();
+  };
+
+  const closePalette = () => {
+    $("tuiPaletteModal")?.classList.remove("open");
+    $("tuiPaletteInput")?.blur();
+    setMode("NORMAL");
+  };
+
+  /* ── Wildmenu & Ex Commands ── */
+  const renderWildmenu = () => {
+    const raw = ($("tuiCmdInput")?.value || "").trim().toLowerCase();
+    const matches = COMMANDS.filter((c) => !raw || c.cmd.includes(raw) || c.desc.toLowerCase().includes(raw));
+    const wm = $("tuiWildmenu");
+    if (!wm) return;
+    if (mode !== "COMMAND" || !matches.length) {
+      wm.classList.remove("open");
+      return;
+    }
+    if (wildIdx >= matches.length) wildIdx = 0;
+    wm.innerHTML = matches
+      .map((m, i) => `<button type="button" class="tui-wild-item ${i === wildIdx ? "active" : ""}" data-cmd="${m.cmd}">:${m.cmd}</button>`)
+      .join("");
+    wm.classList.add("open");
+    wm.querySelectorAll(".tui-wild-item").forEach((btn) => {
+      btn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        execCommand(btn.getAttribute("data-cmd") || "");
+        closeCmdMode();
+      });
+    });
+  };
+
+  const closeCmdMode = () => {
+    const inp = $("tuiCmdInput");
+    if (inp) { inp.value = ""; inp.blur(); }
+    $("tuiWildmenu")?.classList.remove("open");
+    setMode("NORMAL");
+  };
+
+  const execCommand = (raw) => {
+    const clean = raw.trim().replace(/^[:：]/, "");
+    if (!clean) return;
+    cmdHistory.unshift(clean);
+    cmdHistPos = -1;
+    const [cmdRaw, argRaw] = clean.split(/\s+/);
+    const cmd = (cmdRaw || "").toLowerCase();
+    const arg = (argRaw || "").toLowerCase();
+
+    if (cmd === "colo" || cmd === "colorscheme") { arg ? setScheme(arg) : cycleScheme(); }
+    else if (cmd === "liga" || cmd === "calt") toggleLiga();
+    else if (cmd === "font") toggleProse();
+    else if (cmd === "find" || cmd === "telescope") openPalette();
+    else if (cmd === "classic") switchFrontend("classic");
+    else if (cmd === "tui") switchFrontend("tui");
+    else if (cmd === "roll") rollFrontend();
+    else if (cmd === "home" || cmd === "dashboard") location.href = "/";
+    else if (cmd === "archive") location.href = "/archive/1";
+    else if (cmd === "tags") location.href = "/tags";
+    else if (cmd === "gallery") location.href = "/gallery";
+    else if (cmd === "links") location.href = "/links";
+    else if (cmd === "about") location.href = "/about";
+    else if (cmd === "sub" || cmd === "subscribe" || cmd === "rss") location.href = "/subscribe";
+    else if (cmd === "toc" || cmd === "outline") toggleToc();
+    else if (cmd === "comments") {
+      const g = document.querySelector("[data-giscus-host]");
+      if (g) g.scrollIntoView({ behavior: "smooth" });
+      else setEcho("[INFO] No comments section on this page");
+    } else if (cmd === "noh" || cmd === "nohlsearch") {
+      window.dispatchEvent(new CustomEvent("tui:noh"));
+      setEcho("[INFO] Cleared filters", "ok");
+    } else if (cmd === "q" || cmd === "quit" || cmd === "unzoom") {
+      if ($("tuiHelpModal")?.classList.contains("open")) $("tuiHelpModal").classList.remove("open");
+      else if (activeWin !== "dashboard") smartBack();
+      else setEcho("[INFO] Already on 0::home");
+    } else if (cmd === "help" || cmd === "h") {
+      $("tuiHelpModal")?.classList.add("open");
+    } else {
+      setEcho(`[ERROR] E492: Not an editor command: :${clean}`, "err");
+    }
+  };
+
+  /* ── Shared Page Keyboard Cursor (Archive / Gallery / Links) ── */
+  const getNavigableItems = () => {
+    if (activeWin === "gallery") {
+      return Array.from(document.querySelectorAll("[data-photo-card]")).filter(
+        (el) => el.style.display !== "none" && !el.hasAttribute("data-broken"),
+      );
+    }
+    if (activeWin === "links") {
+      return Array.from(document.querySelectorAll("main a.cover-card"));
+    }
+    if (activeWin === "archive" || (activeWin === "tags" && !document.getElementById("tuiTagsSplit"))) {
+      return Array.from(document.querySelectorAll("main ul li a"));
+    }
+    return [];
+  };
+
+  const moveListCursor = (delta, absoluteIdx = null) => {
+    const items = getNavigableItems();
+    if (!items.length) return false;
+    items.forEach((el) => el.classList.remove("tui-kbd-cursor"));
+    if (absoluteIdx !== null) {
+      listCursor = Math.max(0, Math.min(items.length - 1, absoluteIdx));
+    } else {
+      listCursor = listCursor < 0 ? 0 : Math.max(0, Math.min(items.length - 1, listCursor + delta));
+    }
+    const target = items[listCursor];
+    target.classList.add("tui-kbd-cursor");
+    target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const pos = $("tuiStatusPos");
+    if (pos) pos.textContent = `${listCursor + 1}/${items.length}`;
+    return true;
+  };
+
+  const activateListCursor = () => {
+    const items = getNavigableItems();
+    if (listCursor < 0 || !items[listCursor]) return false;
+    const el = items[listCursor];
+    if (activeWin === "gallery") {
+      const btn = el.querySelector("[data-lightbox-trigger]");
+      if (btn) btn.click();
+    } else {
+      el.click();
+    }
+    return true;
+  };
+
+  const jumpArticleHeading = (dir) => {
+    const hs = Array.from(document.querySelectorAll("[data-article-prose] h2[id], [data-article-prose] h3[id]"));
+    if (!hs.length) return;
+    let cur = 0;
+    hs.forEach((h, i) => { if (h.getBoundingClientRect().top <= 140) cur = i; });
+    const next = Math.max(0, Math.min(hs.length - 1, cur + dir));
+    hs[next].scrollIntoView({ behavior: "smooth", block: "start" });
+    setEcho(`heading ==> ${hs[next].textContent}`, "ok");
+  };
+
+  /* ── Event Bindings ── */
+  $("tuiPaletteBtn")?.addEventListener("click", openPalette);
+  $("tuiPaletteCloseBtn")?.addEventListener("click", closePalette);
+  $("tuiPaletteModal")?.addEventListener("click", (e) => { if (e.target === $("tuiPaletteModal")) closePalette(); });
+  $("tuiTopLigaBtn")?.addEventListener("click", toggleLiga);
+  $("tuiStatusLigaBtn")?.addEventListener("click", toggleLiga);
+  $("tuiTopProseBtn")?.addEventListener("click", toggleProse);
+  $("tuiSchemeBtn")?.addEventListener("click", cycleScheme);
+  $("tuiSwitchClassicBtn")?.addEventListener("click", () => switchFrontend("classic"));
+  $("tuiHelpTopBtn")?.addEventListener("click", () => $("tuiHelpModal")?.classList.add("open"));
+  $("tuiCloseHelpBtn")?.addEventListener("click", () => $("tuiHelpModal")?.classList.remove("open"));
+  $("tuiHelpModal")?.addEventListener("click", (e) => { if (e.target === $("tuiHelpModal")) $("tuiHelpModal").classList.remove("open"); });
+  $("tuiBackTopBtn")?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  // Classic header switch button hook
+  document.querySelectorAll("[data-switch-to-tui]").forEach((btn) => {
+    btn.addEventListener("click", () => switchFrontend("tui"));
+  });
+
+  // Article TUI toolbar buttons
+  document.querySelectorAll("[data-tui-act]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const act = btn.getAttribute("data-tui-act");
+      if (act === "toc") toggleToc();
+      else if (act === "comments") execCommand("comments");
+      else if (act === "yank") yankUrl();
+      else if (act === "back") smartBack();
+    });
+  });
+
+  // Reset gallery cursor when switching series filter
+  document.querySelector("[data-gallery-filters]")?.addEventListener("click", () => {
+    document.querySelectorAll(".tui-kbd-cursor").forEach((el) => el.classList.remove("tui-kbd-cursor"));
+    listCursor = -1;
+  });
+
+  $("tuiPaletteInput")?.addEventListener("input", () => { paletteIdx = 0; renderPalette(); });
+  $("tuiPaletteInput")?.addEventListener("keydown", (e) => {
+    const items = getPaletteItems();
+    if (e.key === "Escape") { e.preventDefault(); closePalette(); }
+    else if (e.key === "ArrowDown" || (e.ctrlKey && e.key === "n")) {
+      e.preventDefault();
+      if (items.length) paletteIdx = (paletteIdx + 1) % items.length;
+      renderPalette();
+      document.querySelector(".tui-palette-item.cursor")?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "ArrowUp" || (e.ctrlKey && e.key === "p")) {
+      e.preventDefault();
+      if (items.length) paletteIdx = (paletteIdx - 1 + items.length) % items.length;
+      renderPalette();
+      document.querySelector(".tui-palette-item.cursor")?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const target = items[paletteIdx];
+      closePalette();
+      if (target) location.href = target.href;
+    }
+  });
+
+  const cmdInput = $("tuiCmdInput");
+  cmdInput?.addEventListener("focus", () => { setMode("COMMAND"); wildIdx = 0; renderWildmenu(); });
+  cmdInput?.addEventListener("blur", () => {
+    setTimeout(() => {
+      if (document.activeElement !== cmdInput) {
+        $("tuiWildmenu")?.classList.remove("open");
+        if (mode === "COMMAND") setMode("NORMAL");
+      }
+    }, 120);
+  });
+  cmdInput?.addEventListener("input", () => { wildIdx = 0; renderWildmenu(); });
+  cmdInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); closeCmdMode(); }
+    else if (e.key === "Tab") {
+      e.preventDefault();
+      const items = $("tuiWildmenu")?.querySelectorAll(".tui-wild-item") || [];
+      if (items.length) {
+        if (e.shiftKey) wildIdx = (wildIdx - 1 + items.length) % items.length;
+        cmdInput.value = items[wildIdx % items.length].getAttribute("data-cmd") || "";
+        if (!e.shiftKey) wildIdx = (wildIdx + 1) % items.length;
+        renderWildmenu();
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (cmdHistory.length) {
+        cmdHistPos = Math.min(cmdHistory.length - 1, cmdHistPos + 1);
+        cmdInput.value = cmdHistory[cmdHistPos];
+        renderWildmenu();
+      }
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (cmdHistPos > 0) { cmdHistPos--; cmdInput.value = cmdHistory[cmdHistPos]; }
+      else { cmdHistPos = -1; cmdInput.value = ""; }
+      renderWildmenu();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      execCommand(cmdInput.value);
+      closeCmdMode();
+    }
+  });
+
+  /* Custom Right-Click TUI Context Menu */
+  const hideCtx = () => $("tuiCtxMenu")?.classList.remove("open");
+  document.addEventListener("contextmenu", (e) => {
+    if (!isTui()) return;
+    const t = e.target;
+    const sel = window.getSelection()?.toString();
+    if (sel || !t || t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "A" || t.tagName === "IMG" || t.closest?.("a, pre")) {
+      return;
+    }
+    e.preventDefault();
+    const menu = $("tuiCtxMenu");
+    if (!menu) return;
+    menu.classList.add("open");
+    const mw = menu.offsetWidth || 230, mh = menu.offsetHeight || 250;
+    menu.style.left = Math.max(8, Math.min(e.clientX, window.innerWidth - mw - 10)) + "px";
+    menu.style.top = Math.max(8, Math.min(e.clientY, window.innerHeight - mh - 62)) + "px";
+  });
+  document.addEventListener("click", hideCtx);
+  $("tuiCtxMenu")?.querySelectorAll("[data-ctx]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      hideCtx();
+      const act = btn.getAttribute("data-ctx");
+      if (act === "palette") openPalette();
+      else if (act === "home") location.href = "/";
+      else if (act === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+      else if (act === "scheme") cycleScheme();
+      else if (act === "liga") toggleLiga();
+      else if (act === "font") toggleProse();
+      else if (act === "classic") switchFrontend("classic");
+      else if (act === "help") $("tuiHelpModal")?.classList.add("open");
+    });
+  });
+
+  /* Gallery lightbox wheel support */
+  const galleryLightbox = document.querySelector("[data-lightbox]");
+  if (galleryLightbox) {
+    galleryLightbox.addEventListener(
+      "wheel",
+      (e) => {
+        if (!isTui() || galleryLightbox.classList.contains("hidden")) return;
+        e.preventDefault();
+        const btn = e.deltaY > 0
+          ? document.querySelector("[data-lightbox-next]")
+          : document.querySelector("[data-lightbox-prev]");
+        btn?.click();
+      },
+      { passive: false },
+    );
+  }
+
+  /* Scroll percentage & Back-to-top */
+  const updateScrollStatus = () => {
+    if (!isTui()) return;
+    $("tuiBackTopBtn")?.classList.toggle("hidden", window.scrollY < 260);
+    const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.round((window.scrollY / docH) * 100));
+    if (activeWin !== "dashboard" || listCursor < 0) {
+      const pos = $("tuiStatusPos");
+      if (pos) pos.textContent = pct === 0 ? "TOP" : pct >= 99 ? "BOT" : `${pct}%`;
+    }
+  };
+  window.addEventListener("scroll", updateScrollStatus, { passive: true });
+
+  /* ── Global Keyboard Engine (Vim + Tmux + Chinese IME Fallback) ── */
+  const setPending = (k) => {
+    pendingKey = k;
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(() => { pendingKey = null; }, 550);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (!isTui()) return;
+    hideCtx();
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      $("tuiPaletteModal")?.classList.contains("open") ? closePalette() : openPalette();
+      return;
+    }
+
+    if (e.altKey && e.key >= "0" && e.key <= "7") {
+      e.preventDefault();
+      let lastPost = "/archive/1";
+      try { lastPost = sessionStorage.getItem("augists_last_post") || "/archive/1"; } catch {}
+      const map = { "0": "/", "1": lastPost, "2": "/archive/1", "3": "/tags", "4": "/gallery", "5": "/links", "6": "/about", "7": "/subscribe" };
+      if (map[e.key]) location.href = map[e.key];
+      return;
+    }
+
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) {
+      if (e.key === "Escape") { ae.blur(); setMode("NORMAL"); }
+      return;
+    }
+
+    // Standard Vim Ctrl+d / Ctrl+u half-page scroll
+    if (e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "d" || e.key === "u")) {
+      e.preventDefault();
+      window.scrollBy({ top: window.innerHeight * (e.key === "d" ? 0.55 : -0.55), behavior: "smooth" });
+      return;
+    }
+
+    // Never hijack other browser modifier combos (Ctrl+L, Ctrl+R, Ctrl+C, Ctrl+F, Cmd+...)
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    // Respect article image zoom lightbox when open
+    const proseLightbox = document.querySelector("[data-prose-lightbox]");
+    if (proseLightbox && !proseLightbox.classList.contains("hidden")) {
+      if (e.key === "Escape" || e.key === "q" || e.key === "Enter") {
+        e.preventDefault();
+        proseLightbox.click();
+      }
+      return;
+    }
+
+    // Respect gallery lightbox when open
+    if (galleryLightbox && !galleryLightbox.classList.contains("hidden")) {
+      if (e.key === "l" || e.key === "j") { e.preventDefault(); document.querySelector("[data-lightbox-next]")?.click(); }
+      else if (e.key === "h" || e.key === "k") { e.preventDefault(); document.querySelector("[data-lightbox-prev]")?.click(); }
+      else if (e.key === "q") { e.preventDefault(); document.querySelector("[data-lightbox-close]")?.click(); }
+      return;
+    }
+
+    if ($("tuiHelpModal")?.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "q" || e.key === "?" || e.key === "？") {
+        e.preventDefault();
+        $("tuiHelpModal").classList.remove("open");
+      }
+      return;
+    }
+    if ($("tuiPaletteModal")?.classList.contains("open")) return;
+
+    // Chinese IME & ASCII command/help/search
+    if (e.key === ":" || e.key === "：" || (e.code === "Semicolon" && e.shiftKey)) {
+      e.preventDefault();
+      cmdInput?.focus();
+      return;
+    }
+    if (e.key === "?" || e.key === "？" || (e.code === "Slash" && e.shiftKey)) {
+      e.preventDefault();
+      $("tuiHelpModal")?.classList.add("open");
+      return;
+    }
+    if (e.key === "/" || e.key === "、" || (e.code === "Slash" && !e.shiftKey)) {
+      e.preventDefault();
+      const dashSearch = document.getElementById("tuiDashSearch");
+      if (dashSearch && activeWin === "dashboard") dashSearch.focus();
+      else openPalette();
+      return;
+    }
+    if (e.key === "L") { e.preventDefault(); toggleLiga(); return; }
+
+    // 2-key sequences: gt, gT, gg, yy, [[, ]]
+    if (pendingKey === "y" && e.key === "y") {
+      pendingKey = null; e.preventDefault(); yankUrl(); return;
+    }
+    if (pendingKey === "g") {
+      pendingKey = null;
+      const idx = Math.max(0, NAV_WINDOWS.findIndex((w) => w.key === activeWin));
+      if (e.key === "t") { e.preventDefault(); location.href = NAV_WINDOWS[(idx + 1) % NAV_WINDOWS.length].href; return; }
+      if (e.key === "T") { e.preventDefault(); location.href = NAV_WINDOWS[(idx - 1 + NAV_WINDOWS.length) % NAV_WINDOWS.length].href; return; }
+      if (e.key === "g") {
+        e.preventDefault();
+        if (activeWin === "dashboard" || (activeWin === "tags" && document.getElementById("tuiTagsSplit"))) {
+          window.dispatchEvent(new CustomEvent("tui:gg"));
+        } else if (getNavigableItems().length) {
+          moveListCursor(0, 0);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        return;
+      }
+    }
+    if (pendingKey === "[" && e.key === "[" && activeWin === "article") {
+      pendingKey = null; e.preventDefault(); jumpArticleHeading(-1); return;
+    }
+    if (pendingKey === "]" && e.key === "]" && activeWin === "article") {
+      pendingKey = null; e.preventDefault(); jumpArticleHeading(1); return;
+    }
+    if (e.key === "g") { setPending("g"); return; }
+    if (e.key === "y") { setPending("y"); return; }
+    if (e.key === "[" && activeWin === "article") { setPending("["); return; }
+    if (e.key === "]" && activeWin === "article") { setPending("]"); return; }
+
+    if (e.key === "]" && activeWin !== "article") {
+      e.preventDefault();
+      const idx = Math.max(0, NAV_WINDOWS.findIndex((w) => w.key === activeWin));
+      location.href = NAV_WINDOWS[(idx + 1) % NAV_WINDOWS.length].href;
+      return;
+    }
+    if (e.key === "[" && activeWin !== "article") {
+      e.preventDefault();
+      const idx = Math.max(0, NAV_WINDOWS.findIndex((w) => w.key === activeWin));
+      location.href = NAV_WINDOWS[(idx - 1 + NAV_WINDOWS.length) % NAV_WINDOWS.length].href;
+      return;
+    }
+
+    // Page-specific shortcuts (Dashboard & TagsSplit handle their own j/k/h/l/Enter/Esc)
+    if (activeWin === "dashboard" || (activeWin === "tags" && document.getElementById("tuiTagsSplit"))) {
+      return;
+    }
+
+    if (activeWin === "article") {
+      if (e.key === "j" || e.key === "ArrowDown") { e.preventDefault(); window.scrollBy({ top: 100, behavior: "smooth" }); }
+      else if (e.key === "k" || e.key === "ArrowUp") { e.preventDefault(); window.scrollBy({ top: -100, behavior: "smooth" }); }
+      else if (e.key === "d" || (e.key === " " && !e.shiftKey)) { e.preventDefault(); window.scrollBy({ top: window.innerHeight * 0.55, behavior: "smooth" }); }
+      else if (e.key === "u" || (e.key === " " && e.shiftKey)) { e.preventDefault(); window.scrollBy({ top: -window.innerHeight * 0.55, behavior: "smooth" }); }
+      else if (e.key === "G") { e.preventDefault(); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }); }
+      else if (e.key === "t") { e.preventDefault(); toggleToc(); }
+      else if (e.key === "c") { e.preventDefault(); execCommand("comments"); }
+      else if (e.key === "q") { e.preventDefault(); smartBack(); }
+      else if (e.key === "p") {
+        const prev = document.querySelector("[data-article-prev]");
+        if (prev) { e.preventDefault(); prev.click(); }
+      } else if (e.key === "n") {
+        const next = document.querySelector("[data-article-next]");
+        if (next) { e.preventDefault(); next.click(); }
+      }
+      return;
+    }
+
+    // Archive / Gallery / Links / Tag Detail
+    if (activeWin === "gallery" || activeWin === "links" || activeWin === "archive" || activeWin === "tags") {
+      const cols = activeWin === "gallery" || activeWin === "links" ? (window.innerWidth <= 640 ? 1 : window.innerWidth <= 1020 ? 2 : 3) : 1;
+      if (e.key === "j" || e.key === "ArrowDown") { e.preventDefault(); moveListCursor(cols); }
+      else if (e.key === "k" || e.key === "ArrowUp") { e.preventDefault(); moveListCursor(-cols); }
+      else if (e.key === "l" || e.key === "ArrowRight") {
+        if (cols > 1) { e.preventDefault(); moveListCursor(1); }
+        else {
+          const nextPage = document.querySelector('a[rel="next"]');
+          if (nextPage) { e.preventDefault(); nextPage.click(); }
+        }
+      } else if (e.key === "h" || e.key === "ArrowLeft") {
+        if (cols > 1) { e.preventDefault(); moveListCursor(-1); }
+        else {
+          const prevPage = document.querySelector('a[rel="prev"]');
+          if (prevPage) { e.preventDefault(); prevPage.click(); }
+        }
+      } else if (e.key === "G") {
+        e.preventDefault();
+        const items = getNavigableItems();
+        if (items.length) moveListCursor(0, items.length - 1);
+      } else if (e.key === "q") {
+        e.preventDefault();
+        smartBack();
+      } else if (e.key === "Enter" && listCursor >= 0) {
+        e.preventDefault();
+        activateListCursor();
+      }
+      return;
+    }
+
+    if (e.key === "q") { e.preventDefault(); smartBack(); }
+    else if (e.key === "j") window.scrollBy({ top: 100, behavior: "smooth" });
+    else if (e.key === "k") window.scrollBy({ top: -100, behavior: "smooth" });
+    else if (e.key === "G") window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+  });
+
+  /* Init UI badges from active dataset */
+  setScheme(document.documentElement.dataset.scheme || "tokyonight", true);
+  applyLigaUI(true);
+  applyProseUI(true);
+  updateScrollStatus();
+})();
+</script>

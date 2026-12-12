@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Introduction from "../components/Introduction.astro";
 import Featured from "../components/Featured.astro";
 import Newsletter from "../components/Newsletter.astro";
+import TuiDashboard from "../components/TuiDashboard.astro";
 import { siteConfig } from "../config/site";
 ---
 
@@ -12,7 +13,10 @@ import { siteConfig } from "../config/site";
   author={siteConfig.author}
   url={siteConfig.url}
 >
-  <Introduction />
-  <Featured />
-  <Newsletter />
+  <div data-classic-only>
+    <Introduction />
+    <Featured />
+    <Newsletter />
+  </div>
+  <TuiDashboard />
 </BaseLayout>

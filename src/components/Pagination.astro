@@ -11,6 +11,7 @@ const { page } = Astro.props;
       {page.url.prev ? (
         <a
           href={page.url.prev}
+          rel="prev"
           class="editorial-pill text-foreground hover:border-accent hover:text-accent"
         >
           ← PREV
@@ -26,6 +27,7 @@ const { page } = Astro.props;
       {page.url.next ? (
         <a
           href={page.url.next}
+          rel="next"
           class="editorial-pill text-foreground hover:border-accent hover:text-accent"
         >
           NEXT →

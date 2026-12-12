@@ -5,6 +5,7 @@ export interface Props {
   author?: string;
   url?: string;
   pubDate?: Date;
+  isArticle?: boolean;
 }
 
 import "@fontsource-variable/space-grotesk";
@@ -14,8 +15,10 @@ import Seo from "../components/Seo.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import BackToTop from "../components/BackToTop.astro";
+import TuiShell from "../components/TuiShell.astro";
 import { siteConfig } from "../config/site";
 import "../styles/global.css";
+import "../styles/tui.css";
 
 const {
   title = siteConfig.title,
@@ -23,10 +26,14 @@ const {
   author = siteConfig.author,
   url = new URL(Astro.url.pathname, siteConfig.url).toString(),
   pubDate,
+  isArticle = false,
 } = Astro.props;
 
 const pageTitle =
   title === siteConfig.title ? title : `${title} | ${siteConfig.title}`;
+
+const desktopTuiProb = siteConfig.uiRollout.desktopTuiProbability;
+const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
 ---
 
 <!doctype html>
@@ -37,6 +44,31 @@ const pageTitle =
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/400.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/400-italic.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/600.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/700.css"
+      media="print"
+      onload="this.media='all'"
+    />
     <Seo
       title={pageTitle}
       description={description}
@@ -44,24 +76,95 @@ const pageTitle =
       url={url}
       pubDate={pubDate}
     />
-    <script is:inline>
+    <script is:inline define:vars={{ desktopTuiProb, mobileTuiProb }}>
       (() => {
-        const saved = localStorage.getItem("theme");
-        const prefersDark = window.matchMedia(
-          "(prefers-color-scheme: dark)",
-        ).matches;
-        const theme = saved || (prefersDark ? "dark" : "light");
-        document.documentElement.classList.remove("light", "dark");
-        document.documentElement.classList.add(theme);
+        const root = document.documentElement;
+        const schemes = [
+          "tokyonight",
+          "gruvbox",
+          "catppuccin",
+          "nord",
+          "phosphor",
+          "alabaster",
+        ];
+
+        // 1. Determine UI mode via pure random gray-release (persisted per tab session)
+        let ui = null;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const q = params.get("ui");
+          if (q === "tui" || q === "classic") {
+            ui = q;
+            sessionStorage.setItem("augists_ui", ui);
+          } else if (q === "random") {
+            sessionStorage.removeItem("augists_ui");
+          } else {
+            const cached = sessionStorage.getItem("augists_ui");
+            if (cached === "tui" || cached === "classic") ui = cached;
+          }
+        } catch {}
+
+        if (!ui) {
+          const isMobile =
+            window.matchMedia("(max-width: 768px), (pointer: coarse)").matches ||
+            /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          const prob = isMobile ? mobileTuiProb : desktopTuiProb;
+          ui = Math.random() < prob ? "tui" : "classic";
+          try {
+            sessionStorage.setItem("augists_ui", ui);
+          } catch {}
+        }
+
+        root.dataset.ui = ui;
+
+        // 2. Restore TUI preferences (scheme, ligatures, prose font)
+        let scheme = "tokyonight";
+        let liga = "on";
+        let prose = "maple";
+        try {
+          const s = localStorage.getItem("augists_tui_scheme");
+          if (s && schemes.includes(s)) scheme = s;
+          const l = localStorage.getItem("augists_tui_liga");
+          if (l === "off") liga = "off";
+          const p = localStorage.getItem("augists_tui_prose");
+          if (p === "sans") prose = "sans";
+        } catch {}
+
+        root.dataset.scheme = scheme;
+        root.dataset.liga = liga;
+        root.dataset.prose = prose;
+
+        // 3. Sync dark/light class for Shiki, Mermaid, KaTeX & Giscus
+        let theme;
+        if (ui === "tui") {
+          theme = scheme === "alabaster" ? "light" : "dark";
+        } else {
+          const saved = localStorage.getItem("theme");
+          const prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)",
+          ).matches;
+          theme = saved || (prefersDark ? "dark" : "light");
+        }
+        root.classList.remove("light", "dark");
+        root.classList.add(theme);
       })();
     </script>
   </head>
   <body class="flex min-h-screen flex-col">
-    <Header />
+    <div data-classic-only>
+      <Header />
+    </div>
+    <TuiShell
+      pathname={Astro.url.pathname}
+      pageTitle={pageTitle}
+      isArticle={isArticle}
+    />
     <main class="editorial-wrap flex-1 py-10 sm:py-12">
       <slot />
     </main>
-    <BackToTop />
-    <Footer />
+    <div data-classic-only>
+      <BackToTop />
+      <Footer />
+    </div>
   </body>
 </html>

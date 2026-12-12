@@ -9,7 +9,7 @@ import { siteConfig } from "../config/site";
   author={siteConfig.author}
   url={`${siteConfig.url}/404`}
 >
-  <section class="py-16 sm:py-24">
+  <section class="py-16 sm:py-24" data-classic-only>
     <div class="editorial-kicker mb-3">ERROR · PAGE NOT FOUND</div>
     <h1
       class="font-display text-7xl sm:text-9xl font-bold tracking-[-0.05em] leading-none text-foreground"
@@ -23,5 +23,27 @@ import { siteConfig } from "../config/site";
       <a href="/" class="btn-cobalt">返回首页 →</a>
       <a href="/archive/1" class="btn-outline">浏览归档</a>
     </div>
+  </section>
+
+  <section
+    class="tui-pane focused"
+    data-tui-only
+    style="max-width:680px;margin:28px auto;padding:28px;"
+  >
+    <div class="pane-legend-top">
+      <span class="pane-title"><span class="mtag err">[ERROR]</span> ENOENT :: 404</span>
+      <span class="pane-meta">exit code 127</span>
+    </div>
+    <pre style="margin:0 0 16px;padding:14px;background:var(--tui-canvas);border:1px solid var(--tui-border);overflow-x:auto;"><code>$ cat /var/www/augists/requested-page
+cat: requested-page: No such file or directory [ERROR]
+$ echo $? ==&gt; 404</code></pre>
+    <p style="color:var(--tui-muted);margin:0 0 18px;">
+      没有找到这个缓冲区，可能链接已变更或被归档。按 <code>q</code> 返回首页，或按 <code>Ctrl+K</code> 搜索全站文章。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <a href="/" class="tui-mini-btn" style="border-color:var(--t-blue);color:var(--t-blue);">&lt;-- 0::home</a>
+      <a href="/archive/1" class="tui-mini-btn">2::archive --&gt;</a>
+    </div>
+    <div class="pane-legend-bottom">ENOENT :: press q or Ctrl+K</div>
   </section>
 </BaseLayout>

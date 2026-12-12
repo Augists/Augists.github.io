@@ -48,10 +48,31 @@ const dateFormatted = frontmatter.date.toISOString().slice(0, 10);
   author={author}
   url={canonicalUrl}
   pubDate={frontmatter.date}
+  isArticle={true}
 >
   <ProgressBar client:idle />
 
-  <article>
+  <article data-article-slug={slug}>
+    <div class="tui-art-toolbar" data-tui-only>
+      <span class="tui-art-path">
+        <a href="/">~/posts</a>
+        <span class="op">::</span>
+        {tags[0] && (
+          <>
+            <a href={`/tags/${encodeURIComponent(tags[0])}/1`} class="mtag note">[{tags[0]}]</a>
+            <span class="op">--&gt;</span>
+          </>
+        )}
+        <span class="truncate">{slug}.md</span>
+      </span>
+      <div class="tui-art-actions">
+        <button type="button" data-tui-act="toc">[t: outline]</button>
+        <button type="button" data-tui-act="comments">[c: comments]</button>
+        <button type="button" data-tui-act="yank">[yy: copy url]</button>
+        <button type="button" data-tui-act="back">[q: back]</button>
+      </div>
+    </div>
+
     <header class="editorial-rule border-b-[1.5px] pb-8 mb-10">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <a
@@ -92,8 +113,14 @@ const dateFormatted = frontmatter.date.toISOString().slice(0, 10);
       }
     </header>
 
-    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-12 items-start">
-      <aside class="min-w-0 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-1 space-y-5">
+    <div
+      data-article-layout
+      class="grid grid-cols-1 gap-10 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-12 items-start"
+    >
+      <aside
+        data-article-sidebar
+        class="min-w-0 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-1 space-y-5"
+      >
         <div class="border border-line-soft bg-surface p-5">
           <Title frontmatter={frontmatter} readTime={readTime} slug={slug} />
         </div>
@@ -144,6 +171,7 @@ const dateFormatted = frontmatter.date.toISOString().slice(0, 10);
               {prevPost ? (
                 <a
                   href={`/${prevPost.slug}`}
+                  data-article-prev
                   class="cover-card group flex flex-col justify-between gap-2 p-5"
                 >
                   <span class="editorial-kicker">← PREVIOUS / 上一篇</span>
@@ -161,6 +189,7 @@ const dateFormatted = frontmatter.date.toISOString().slice(0, 10);
               {nextPost ? (
                 <a
                   href={`/${nextPost.slug}`}
+                  data-article-next
                   class="cover-card group flex flex-col justify-between gap-2 p-5 sm:text-right"
                 >
                   <span class="editorial-kicker">NEXT / 下一篇 →</span>

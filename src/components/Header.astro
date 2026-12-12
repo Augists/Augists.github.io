@@ -48,6 +48,15 @@ const currentYear = new Date().getFullYear();
         >
           <IconRss class="size-4" />
         </a>
+        <button
+          type="button"
+          data-switch-to-tui
+          aria-label="切换到 Terminal / Vim 前端"
+          title="切换到 Terminal / Vim 前端"
+          class="inline-flex h-8 items-center justify-center rounded-full border border-line-soft px-2.5 font-mono text-[0.72rem] font-semibold text-muted transition-colors hover:border-accent hover:text-accent select-none"
+        >
+          &gt;_
+        </button>
         <ThemeToggle client:idle />
       </div>
     </div>
