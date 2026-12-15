@@ -10,14 +10,30 @@ html:not([data-ui="tui"]) [data-tui-only] {
 }
 
 /* ============================================================================
+ * Self-hosted Maple Nerd Font Symbols Fallback (5.6 KB WOFF2 + CDN Backup)
+ * Only fetched when local Maple Mono NF is absent on visitor's machine
+ * ========================================================================== */
+@font-face {
+  font-family: "Maple NF Symbols";
+  src:
+    url("/fonts/nf-symbols.woff2") format("woff2"),
+    url("https://cdn.jsdelivr.net/gh/mshaugh/nerdfont-webfonts@v3.3.0/build/fonts/SymbolsNerdFontMono-Regular.woff2")
+      format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+E000-F8FF, U+F0000-F1FFF;
+}
+
+/* ============================================================================
  * TUI Mode Tokens — 6 betterTabs Colorschemes + Maple Mono Normal NF CN
  * ========================================================================== */
 html[data-ui="tui"],
 html[data-ui="tui"][data-scheme="tokyonight"] {
   --font-maple:
     "Maple Mono Normal NF CN", "Maple Mono NF CN", "Maple Mono Normal NF",
-    "Maple Mono NF", "Maple Mono CN", "Maple Mono", ui-monospace,
-    SFMono-Regular, Menlo, Consolas, monospace;
+    "Maple Mono NF", "Maple Mono CN", "Maple Mono", "Maple NF Symbols",
+    ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --tui-canvas: #0d1017;
   --tui-surface: #11151f;
   --tui-surface-2: #171c29;
@@ -419,6 +435,9 @@ html[data-ui="tui"] .tui-kbd-cursor {
  * Nerd Font Helper & Maple Tag Ligature Colors
  * ========================================================================== */
 .nf {
+  font-family:
+    "Maple Mono Normal NF CN", "Maple Mono NF CN", "Maple Mono Normal NF",
+    "Maple Mono NF", "Maple NF Symbols", "Symbols Nerd Font Mono", monospace;
   font-style: normal;
   font-weight: 400;
   display: inline-block;
@@ -1018,6 +1037,9 @@ html[data-ui="tui"] .tui-kbd-cursor {
 .mode-pill.search { background: var(--t-green); }
 
 .pl-sep {
+  font-family:
+    "Maple Mono Normal NF CN", "Maple Mono NF CN", "Maple Mono Normal NF",
+    "Maple Mono NF", "Maple NF Symbols", "Symbols Nerd Font Mono", monospace;
   display: inline-flex;
   align-items: center;
   font-size: 24px;
