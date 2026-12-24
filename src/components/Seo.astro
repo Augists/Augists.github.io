@@ -52,10 +52,14 @@ const {
   href={new URL("rss.xml", Astro.site)}
 />
 
-<meta
-  name="google-site-verification"
-  content={import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION}
-/>
+{
+  import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION && (
+    <meta
+      name="google-site-verification"
+      content={import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION}
+    />
+  )
+}
 
 <!-- Cloudflare Web Analytics (async to avoid blocking) -->
 <!-- <script

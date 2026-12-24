@@ -122,6 +122,7 @@ const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
         if (!ui) {
           // Avoid (pointer: coarse) which misclassifies touchscreen laptops as mobile
           const isMobile =
+            Boolean(navigator.userAgentData && navigator.userAgentData.mobile) ||
             /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent) ||
             window.matchMedia("(max-width: 768px)").matches;
           const prob = isMobile ? mobileTuiProb : desktopTuiProb;

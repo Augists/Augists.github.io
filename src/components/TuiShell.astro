@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from "../config/site";
+import TuiAquariumScreensaver from "./TuiAquariumScreensaver.astro";
 
 interface Props {
   pathname: string;
@@ -33,7 +34,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
 ---
 
 <!-- Top Tmux 8-Window Bar -->
-<header class="tui-topbar" data-tui-only>
+<header class="tui-topbar" data-tui-only data-nosnippet>
   <div class="tui-topbar-left">
     <a class="tui-brand" href="/" title="返回 0::home">
       <span class="nf">&#xebc8;</span>AUGISTS
@@ -87,7 +88,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
 </header>
 
 <!-- Quick Jump Palette (Ctrl+K) -->
-<div class="tui-palette-backdrop" id="tuiPaletteModal" data-tui-only>
+<div class="tui-palette-backdrop" id="tuiPaletteModal" data-tui-only data-nosnippet>
   <div class="tui-palette-box">
     <div class="tui-palette-head">
       <span class="nf" style="color:var(--t-blue)">&#xf002;</span>
@@ -109,7 +110,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
 </div>
 
 <!-- Custom Right-Click TUI Context Menu -->
-<div class="tui-ctx-menu" id="tuiCtxMenu" data-tui-only>
+<div class="tui-ctx-menu" id="tuiCtxMenu" data-tui-only data-nosnippet>
   <button type="button" class="tui-ctx-item" data-ctx="palette"><span><span class="nf">&#xf002;</span>全局快速跳转</span><span class="tui-ctx-key">Ctrl+K</span></button>
   <button type="button" class="tui-ctx-item" data-ctx="home"><span><span class="nf">&#xf015;</span>返回首页看板</span><span class="tui-ctx-key">Alt+0</span></button>
   <button type="button" class="tui-ctx-item" data-ctx="top"><span><span class="nf">&#xf077;</span>回到页面顶部</span><span class="tui-ctx-key">gg</span></button>
@@ -117,18 +118,20 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
   <button type="button" class="tui-ctx-item" data-ctx="scheme"><span><span class="nf">&#xf03d8;</span>切换配色方案</span><span class="tui-ctx-key">:colo</span></button>
   <button type="button" class="tui-ctx-item" data-ctx="liga"><span><span class="nf">&#xf0e7;</span>开关 Maple 连字</span><span class="tui-ctx-key">L</span></button>
   <button type="button" class="tui-ctx-item" data-ctx="font"><span><span class="nf">&#xf48a;</span>切换正文字体</span><span class="tui-ctx-key">:font</span></button>
+  <button type="button" class="tui-ctx-item" data-ctx="dive"><span><span class="nf">&#xf005;</span>深海屏保动画</span><span class="tui-ctx-key">:dive</span></button>
   <button type="button" class="tui-ctx-item" data-ctx="classic"><span><span class="nf">&#xf405;</span>切回旧版前端</span><span class="tui-ctx-key">:classic</span></button>
   <div class="tui-ctx-sep"></div>
   <button type="button" class="tui-ctx-item" data-ctx="help"><span><span class="nf">&#xf11c;</span>快捷键与鼠标指南</span><span class="tui-ctx-key">?</span></button>
 </div>
 
 <!-- Wildmenu Popup -->
-<div class="tui-wildmenu" id="tuiWildmenu" data-tui-only></div>
+<div class="tui-wildmenu" id="tuiWildmenu" data-tui-only data-nosnippet></div>
 
 <!-- Fixed 2-Row Neovim Powerline Bottom Dock -->
 <footer
   class="nvim-dock"
   data-tui-only
+  data-nosnippet
   data-active-win={activeWin}
   data-page-title={pageTitle}
   data-desktop-prob={desktopProb}
@@ -171,7 +174,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
 </footer>
 
 <!-- Help Modal -->
-<div class="tui-modal-backdrop" id="tuiHelpModal" data-tui-only>
+<div class="tui-modal-backdrop" id="tuiHelpModal" data-tui-only data-nosnippet>
   <div class="tui-modal-box">
     <div class="tui-modal-h">
       <span><span class="nf">&#xe6ae;</span>:help augists-tui :: 键盘 &amp; 鼠标全指南</span>
@@ -186,7 +189,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
         <span class="tui-help-k">Ctrl+K / :find</span><span class="tui-help-d">全局模糊搜索所有文章、标签与页面</span>
         <span class="tui-help-k">: 或 ：</span><span class="tui-help-d">进入底部 Ex 命令行（↑/↓ 历史命令，Tab Wildmenu 补全）</span>
         <span class="tui-help-k">yy / L / :font</span><span class="tui-help-d">yy 复制当前页面链接；L 开关 Maple 连字；:font 切文章正文字体</span>
-        <span class="tui-help-k">:classic / :roll / ?</span><span class="tui-help-d">:classic 切回旧版前端；:roll 重新随机抽签；? 或 ？ 打开帮助</span>
+        <span class="tui-help-k">:classic / :roll / ?</span><span class="tui-help-d">:classic 切回旧版前端；:roll 重新随机抽签；:dive 深海屏保；? 打开帮助</span>
       </div>
     </div>
 
@@ -210,6 +213,8 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
     </div>
   </div>
 </div>
+
+<TuiAquariumScreensaver />
 
 <script is:inline>
 (() => {
@@ -236,6 +241,8 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
     { cmd: "classic", desc: "切换到旧版 Editorial 前端" },
     { cmd: "tui", desc: "切换到新版 Terminal 前端" },
     { cmd: "roll", desc: "重新按设备概率随机抽签前端" },
+    { cmd: "dive", desc: "进入像素深海屏保动画 (闲置 60s 自动触发)" },
+    { cmd: "aquarium", desc: "进入像素深海屏保动画" },
     { cmd: "home", desc: "前往 0::home" },
     { cmd: "archive", desc: "前往 2::archive" },
     { cmd: "tags", desc: "前往 3::tags" },
@@ -254,8 +261,8 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
   if (!dock) return;
 
   const activeWin = dock.getAttribute("data-active-win") || "dashboard";
-  const desktopProb = Number(dock.getAttribute("data-desktop-prob") || "0.85");
-  const mobileProb = Number(dock.getAttribute("data-mobile-prob") || "0.15");
+  const desktopProb = Number(dock.getAttribute("data-desktop-prob") || "0.9");
+  const mobileProb = Number(dock.getAttribute("data-mobile-prob") || "0.1");
 
   const $ = (id) => document.getElementById(id);
   const isTui = () => document.documentElement.dataset.ui === "tui";
@@ -428,6 +435,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
 
   const rollFrontend = () => {
     const isMobile =
+      Boolean(navigator.userAgentData && navigator.userAgentData.mobile) ||
       /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent) ||
       window.matchMedia("(max-width: 768px)").matches;
     const p = isMobile ? mobileProb : desktopProb;
@@ -585,6 +593,10 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
     else if (cmd === "classic") switchFrontend("classic");
     else if (cmd === "tui") switchFrontend("tui");
     else if (cmd === "roll") rollFrontend();
+    else if (cmd === "dive" || cmd === "aquarium" || cmd === "screensaver") {
+      setEcho("diving into deep sea...", "ok");
+      window.dispatchEvent(new CustomEvent("augists:open-screensaver"));
+    }
     else if (cmd === "home" || cmd === "dashboard") location.href = "/";
     else if (cmd === "archive") location.href = "/archive/1";
     else if (cmd === "tags") location.href = "/tags";
@@ -795,6 +807,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
       else if (act === "scheme") cycleScheme();
       else if (act === "liga") toggleLiga();
       else if (act === "font") toggleProse();
+      else if (act === "dive") window.dispatchEvent(new CustomEvent("augists:open-screensaver"));
       else if (act === "classic") switchFrontend("classic");
       else if (act === "help") $("tuiHelpModal")?.classList.add("open");
     });

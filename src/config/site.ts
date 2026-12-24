@@ -6,8 +6,11 @@ export const siteConfig = {
   author: "Augists",
   url: "https://augists.top",
   uiRollout: {
-    desktopTuiProbability: 0.85,
-    mobileTuiProbability: 0.15,
+    desktopTuiProbability: 0.9,
+    mobileTuiProbability: 0.1,
+  },
+  tuiScreensaver: {
+    idleTimeoutMs: 60_000,
   },
   comments: {
     provider: "giscus",

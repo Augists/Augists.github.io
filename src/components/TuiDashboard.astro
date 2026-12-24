@@ -52,6 +52,16 @@ const maxYearCount = Math.max(1, ...yearEntries.map(([, c]) => c));
 const oldestYear = yearEntries[yearEntries.length - 1]?.[0] ?? "2021";
 const newestYear = yearEntries[0]?.[0] ?? "2026";
 const quickDirs = ["*", ...topTags.slice(0, 6).map(([t]) => t)];
+const initialPosts = allPosts.slice(0, 15);
+const getTagCls = (t: string) => {
+  const u = String(t).toUpperCase();
+  if (u.includes("ERR") || u.includes("BUG")) return "err";
+  if (u.includes("NET") || u.includes("UB")) return "net";
+  if (u.includes("LINUX") || u.includes("TERM")) return "ok";
+  if (u.includes("NOTE") || u.includes("PAPER")) return "note";
+  if (u.includes("REVIEW")) return "warn";
+  return "info";
+};
 ---
 
 <div data-tui-only id="tuiDashboardRoot">
@@ -201,7 +211,29 @@ const quickDirs = ["*", ...topTags.slice(0, 6).map(([t]) => t)];
           <span class="pane-title"><span class="pane-num">[3]</span><span class="nf">&#xf489;</span>posts</span>
           <span class="pane-meta" id="tuiDashPostsMeta">{allPosts.length} publications</span>
         </div>
-        <div class="tui-post-list" id="tuiDashPostList"></div>
+        <div class="tui-post-list" id="tuiDashPostList">
+          {
+            initialPosts.map((p, idx) => (
+              <a
+                class:list={["tui-post-row", idx === 0 && "cursor"]}
+                href={`/${p.slug}`}
+                data-post-idx={idx}
+              >
+                <span class="tui-row-ptr">{idx === 0 ? "==>" : "  ·"}</span>
+                <span class="tui-row-date">{p.date}</span>
+                <div class="tui-row-main">
+                  <span class="tui-row-title">{p.title}</span>
+                  {p.description && <div class="tui-row-excerpt">{p.description}</div>}
+                </div>
+                <div class="tui-row-tags">
+                  {p.tags.slice(0, 3).map((t) => (
+                    <span class={`mtag ${getTagCls(t)}`}>[{t}]</span>
+                  ))}
+                </div>
+              </a>
+            ))
+          }
+        </div>
         <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--tui-muted);">
           <span id="tuiDashListHint">默认展示最新 15 篇 · 搜索或选标签实时过滤全站</span>
           <a href="/archive/1" style="color:var(--t-cyan);">ALL ARCHIVE ({allPosts.length}) --&gt;</a>
