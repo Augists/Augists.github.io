@@ -73,7 +73,7 @@ Thomas A. Edison
 
 高考一定要**放平心态**，不过是一场考试
 
-有兴趣可以看看我的[这篇博客](https://augists.top/self/REVIEW/2019-Review/)，回顾了我的2019高考年
+有兴趣可以看看我的[这篇博客](https://augists.top/self/review/2019-review/)，回顾了我的2019高考年
 
 ㊗️各位**前程似锦**
 

@@ -51,7 +51,7 @@ description: CSS note in Summer Term
 | 根据类型选择元素 | style: `a {}` <br> body: `<a>augists.top</a>`                       |
 | 根据类选择元素   | style: `.class1 {}` <br> body: `<p class="class1">augists.top</p>`  |
 | 根据 ID 选择元素 | style: `#id1 {}` <br> body: <p id="id1">augists.top</p>             |
-| 根据属性选择元素 | style: `[href] {}` <br> body: <a href="augists.top">augists.top</a> |
+| 根据属性选择元素 | style: `[href] {}` <br> body: <a href="https://augists.top">augists.top</a> |
 | : 选择器动作     | style: `a:hover {}` <br> body: <a>augists.top</a>                   |
 
 ---

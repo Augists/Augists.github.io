@@ -111,6 +111,6 @@ void array_inflate(Array *a, int more_size)
 
 ## 结语
 
-由此，我们引入了[链表](../List-c)这种数据结构。
+由此，我们引入了[链表](/notes/code_language/data_structure/list/list-c/)这种数据结构。
 
-[⇒Next](../List-c)
+[⇒Next](/notes/code_language/data_structure/list/list-c/)

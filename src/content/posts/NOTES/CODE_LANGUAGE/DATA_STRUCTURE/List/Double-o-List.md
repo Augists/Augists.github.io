@@ -12,7 +12,7 @@ description: Double Linked List in c (after List-c)
 
 上一篇最后总结了单向链表的缺点，所以引入了双向链表。我认为双向链表相对于单向链表最大的优势就是省脑子，不需要再另有一个指针时时在前面。
 
-[单向链表](../List-c)
+[单向链表](/notes/code_language/data_structure/list/list-c/)
 
 ## 代码实现
 

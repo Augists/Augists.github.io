@@ -43,8 +43,8 @@ author: HuaHuaJiangLeetCode
 
 * 自言自语 echo
 
-	- echo huahua / echo hello world
-	- echo $PWD / echo $HOME / echo ~
+	- `echo huahua` / `echo hello world`
+	- `echo $PWD` / `echo $HOME` / `echo ~`
 
 * 我在哪 pwd (**P**rint **W**orking **D**irectory)
 

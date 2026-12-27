@@ -195,8 +195,8 @@ hexo d -g	# 与hexo g && hexo d相同，先生成在部署
 
 ## 美化博客
 
-参考[文章](../Beautify-Hexo)
+参考[文章](/hexo/beautify-hexo/)
 
 ## 网站部署及域名配置
 
-参考[文章](../Own-Domain-Deploy)
+参考[文章](/hexo/own-domain-deploy/)

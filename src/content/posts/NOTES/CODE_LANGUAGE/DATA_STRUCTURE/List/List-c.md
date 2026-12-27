@@ -12,7 +12,7 @@ description: List in c after ArrayList
 
 上一篇在讨论变长数组的时候指明了变长数组的缺陷，由此我们引入了链表这种数据结构（linked-list）
 
-[上一篇变长数组](../ArrayList)
+[上一篇变长数组](/notes/code_language/data_structure/list/arraylist/)
 
 （如此引用超链接也可以看作另一种链表）
 
@@ -146,6 +146,6 @@ void print(List *pList)
 
 2. 单向链表在返回寻找的时候显得非常力不从心
 
-由2，我们可以引入对[双向链表](../Double-o-List)的研究。
+由2，我们可以引入对[双向链表](/notes/code_language/data_structure/list/double-o-list/)的研究。
 
-[⇒Next](../Double-o-List)
+[⇒Next](/notes/code_language/data_structure/list/double-o-list/)

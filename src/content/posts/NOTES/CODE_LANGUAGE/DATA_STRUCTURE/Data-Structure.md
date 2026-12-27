@@ -158,7 +158,7 @@ Complex Sub(Complex C1, Complex C2)
 
 渐进时间复杂度，简称时间复杂度 *Time Complexity*
 `T(n) = O(f(n))`
-旧博客：[Time O](../Stack/Time-o)
+旧博客：[Time O](/notes/code_language/data_structure/stack/time-o/)
 
 #### 最好、最坏和平均时间复杂度
 

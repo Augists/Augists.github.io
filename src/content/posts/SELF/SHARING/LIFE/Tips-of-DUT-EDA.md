@@ -62,7 +62,7 @@ date: 2022-07-23 00:21:55
 
 https://www.dutyard.com/d/1188
 
-https://augists.top/SELF/SHARING/LIFE/how-to-choose-laptop/
+https://augists.top/self/sharing/life/how-to-choose-laptop/
 
 ### 1.6课程资料
 

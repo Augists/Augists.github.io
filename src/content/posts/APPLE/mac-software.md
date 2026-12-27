@@ -15,7 +15,7 @@ description: Recommend Incomparable Softwares for MAC 
 
 ### Command Line Tool
 
-[CLI useful tools](../Command-Line-Tool)
+[CLI useful tools](/apple/command-line-tool/)
 
 ### markdown
 
@@ -61,7 +61,7 @@ description: Recommend Incomparable Softwares for MAC 
 
 	vim will better it to a higher level
 
-	You can see how I use vim to write markdown through my [*vimrc*](../vim/vim.html) and [*usage of vim*](../vim/vim.html)
+	You can see how I use vim to write markdown through my [*vimrc*](/notes/terminal/vim_emacs/vimrc/) and [*usage of vim*](/notes/terminal/the-missing-semester-of-your-cs-education/lecture3-editor-vim/)
 
 > why I abandon Bear Pro
 >

@@ -12,7 +12,7 @@ description: HTML note in Summer Term
 ### 超链接
 
 ```html
-<a href="www.augists.top">augists.top</a>
+<a href="https://augists.top">augists.top</a>
 ```
 
 ---
@@ -20,7 +20,7 @@ description: HTML note in Summer Term
 #### 新建窗口进入
 
 ```html
-<a href="www.augists.top" target="_blank">augists.top</a>
+<a href="https://augists.top" target="_blank">augists.top</a>
 ```
 
 * `_blank` 新窗口
@@ -29,7 +29,7 @@ description: HTML note in Summer Term
 ---
 
 
-<a href="www.augists.top" target="_blank">augists.top</a>
+<a href="https://augists.top" target="_blank">augists.top</a>
 
 
 ---

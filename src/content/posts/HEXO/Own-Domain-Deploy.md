@@ -8,7 +8,7 @@ description: How to create your own website? Deploy...
 
 # 如何搭建自己的个人网站
 
-这篇文章是部署篇，将继续[上一篇](../Own-Domain-Hexo)的搭建篇写。如有需要请先阅读[搭建篇](../Own-Domain-Hexo)
+这篇文章是部署篇，将继续[上一篇](/hexo/own-domain-hexo/)的搭建篇写。如有需要请先阅读[搭建篇](/hexo/own-domain-hexo/)
 
 ## 部署到GitHub Page
 
@@ -119,6 +119,6 @@ push之后，GitHub会自动将CNAME中的内容写入setting的个人域名中�
 
 ## 继续美化博客
 
-参考[文章](../Beautify-Hexo)
+参考[文章](/hexo/beautify-hexo/)
 
 # 完结撒花🎉🎉🎉

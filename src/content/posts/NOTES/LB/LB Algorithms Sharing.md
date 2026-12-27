@@ -435,7 +435,7 @@ LB 本身存储 RS 是以链表和哈希桶的方式，需要再额外以数组�
 * Multi-Probe 一致性哈希 - 2015 - [Multi-Probe Consistent Hashing](https://arxiv.org/abs/1505.00062)
 * Maglev 一致性哈希 - 2016 - [Maglev: A Fast and Reliable Software Network Load Balancer](https://research.google/pubs/maglev-a-fast-and-reliable-software-network-load-balancer/)
 * AnchorHash 一致性哈希 - 2020 - [AnchorHash: A Scalable Consistent Hash](https://arxiv.org/abs/1812.09674)
-* DxHash 一致性哈希 - 2021 - [DxHash: A Scalable Consistent Hashing Based on the Pseudo-Random Sequence](arxiv.org/pdf/2107.07930)
+* DxHash 一致性哈希 - 2021 - [DxHash: A Scalable Consistent Hashing Based on the Pseudo-Random Sequence](https://arxiv.org/pdf/2107.07930)
 
 Rendezvous 哈希比较特殊
 

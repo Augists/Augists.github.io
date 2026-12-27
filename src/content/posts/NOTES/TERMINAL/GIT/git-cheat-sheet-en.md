@@ -18,7 +18,7 @@ Git and Git Flow Cheat Sheet [![Awesome](https://cdn.rawgit.com/sindresorhus/awe
 
 # IN CHINESE
 
-[⇒CHINESE](git-cheat-sheet-zh.md)
+[⇒CHINESE](https://github.com/arslanbilal/git-cheat-sheet/blob/master/other-sheets/git-cheat-sheet-zh.md)
 
 Git cheat sheet saves you from learning all the commands by heart.
 

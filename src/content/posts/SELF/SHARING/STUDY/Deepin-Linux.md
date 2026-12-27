@@ -36,7 +36,7 @@ win 也没有给我个机会以最高权限杀掉它
 
 ## 开始装
 
-先从[Deepin 官网](www.deepin.org)下载 Deepin 的 iso 镜像文件和一个叫做 Deepin Boot Maker 的软件（官方启动器制作工具，比较方便，也可以使用第三方工具
+先从[Deepin 官网](https://www.deepin.org)下载 Deepin 的 iso 镜像文件和一个叫做 Deepin Boot Maker 的软件（官方启动器制作工具，比较方便，也可以使用第三方工具
 [下载链接直达](https://www.deepin.org/en/download/)
 下载速度不是很快，我记得我当时受不了打 LOL 去了
 然后用 maker 软件打开 iso 镜像文件并选择好 u 盘或光盘作为启动器（请提前备份好原来的内容，启动器制作需要抹盘
