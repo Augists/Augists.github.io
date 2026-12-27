@@ -1,0 +1,36 @@
+---
+---
+
+<div
+  data-scroll-progress
+  class="pointer-events-none fixed top-0 left-0 z-40 w-full"
+>
+  <div
+    data-scroll-progress-bar
+    class="h-[2.5px] w-full origin-left bg-accent will-change-transform"
+    style="transform: scaleX(0);"
+  ></div>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-scroll-progress-bar]");
+  if (bar) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+      const total = scrollHeight - clientHeight;
+      const ratio = total > 0 ? Math.min(1, Math.max(0, scrollTop / total)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
+  }
+</script>

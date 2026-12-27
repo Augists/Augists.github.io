@@ -1,12 +1,18 @@
 ---
-const { frontmatter, readTime, slug } = Astro.props;
-import CopyButton from "../components/CopyButton";
+import type { BlogType } from "../content.config";
+import CopyButton from "./CopyButton.astro";
+import { formatIsoDate, tagHref } from "../utils/posts";
 
+interface Props {
+  frontmatter: BlogType["data"];
+  readTime?: number;
+  slug: string;
+}
+
+const { frontmatter, readTime, slug } = Astro.props;
 const tags: string[] = Array.isArray(frontmatter.tags) ? frontmatter.tags : [];
 const minutes = readTime ?? "";
-const dateFormatted = frontmatter.date
-  .toISOString()
-  .slice(0, 10);
+const dateFormatted = formatIsoDate(frontmatter.date);
 ---
 
 <div class="flex flex-wrap gap-x-8 gap-y-4 lg:flex-col lg:gap-4 font-mono text-xs">
@@ -31,7 +37,7 @@ const dateFormatted = frontmatter.date
         <div class="flex flex-wrap gap-1.5">
           {tags.map((tag: string) => (
             <a
-              href={`/tags/${encodeURIComponent(tag)}/1`}
+              href={tagHref(tag)}
               class="inline-block border border-line-soft bg-surface px-2 py-0.5 text-[0.72rem] text-muted transition-colors hover:border-accent hover:text-accent"
             >
               {tag}
@@ -43,7 +49,7 @@ const dateFormatted = frontmatter.date
   }
 
   <div class="flex items-center gap-2 pt-1">
-    <CopyButton client:idle />
+    <CopyButton />
     {
       frontmatter.editable && (
         <a

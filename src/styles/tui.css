@@ -853,6 +853,7 @@ html[data-ui="tui"] .tui-kbd-cursor {
 }
 .tui-year-row {
   display: grid;
+  width: 100%;
   grid-template-columns: 42px 1fr 28px;
   gap: 8px;
   align-items: center;
@@ -860,6 +861,9 @@ html[data-ui="tui"] .tui-kbd-cursor {
   padding: 2px 4px;
   cursor: pointer;
   border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
 }
 .tui-year-row:hover { background: var(--tui-surface-2); }
 .tui-year-row.cursor { background: var(--tui-accent-bg); border-color: var(--t-amber); }

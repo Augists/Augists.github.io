@@ -1,27 +1,14 @@
 ---
-import { getCollection } from "astro:content";
-import type { BlogType } from "../content.config";
+import { getSortedPosts, tagHref, toPostSummary } from "../utils/posts";
 
-const blogs: BlogType[] = (await getCollection("posts")).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-);
-
-const byTag: Record<
-  string,
-  Array<{ slug: string; title: string; date: string; description: string; tags: string[] }>
-> = {};
+const blogs = await getSortedPosts();
+const byTag: Record<string, ReturnType<typeof toPostSummary>[]> = {};
 
 for (const blog of blogs) {
-  const entry = {
-    slug: blog.slug,
-    title: blog.data.title,
-    date: blog.data.date.toISOString().slice(0, 10),
-    description: blog.data.description ?? "",
-    tags: blog.data.tags ?? [],
-  };
-  for (const tag of blog.data.tags ?? []) {
+  const summary = toPostSummary(blog);
+  for (const tag of summary.tags) {
     byTag[tag] = byTag[tag] || [];
-    byTag[tag].push(entry);
+    byTag[tag].push(summary);
   }
 }
 
@@ -29,6 +16,8 @@ const sortedTags = Object.entries(byTag).sort((a, b) => {
   if (b[1].length !== a[1].length) return b[1].length - a[1].length;
   return a[0].localeCompare(b[0]);
 });
+
+const firstTag = sortedTags[0];
 ---
 
 <div class="tui-tags-split" id="tuiTagsSplit" data-tui-only>
@@ -37,134 +26,74 @@ const sortedTags = Object.entries(byTag).sort((a, b) => {
       <span class="pane-title"><span class="pane-num">[3::tags]</span><span class="nf">&#xf02c;</span>taxonomy ({sortedTags.length})</span>
       <span class="pane-meta">j/k select</span>
     </div>
-    <div class="tui-tag-list-col" id="tuiTagsCol"></div>
+    <div class="tui-tag-list-col" id="tuiTagsCol">
+      {
+        sortedTags.map(([tag, posts], i) => (
+          <button
+            type="button"
+            class:list={["tui-tag-list-item", i === 0 && "cursor"]}
+            data-ti={i}
+          >
+            <span>
+              {i === 0 ? "==> " : "    "}
+              <span class="mtag note">[{tag}]</span>
+            </span>
+            <span style="color:var(--tui-muted);font-size:12px">{posts.length}</span>
+          </button>
+        ))
+      }
+    </div>
     <div class="pane-legend-bottom">l =&gt; posts pane</div>
   </section>
 
   <section class="tui-pane" id="tuiTagsRight">
     <div class="pane-legend-top">
-      <span class="pane-title" id="tuiTagsPreviewTitle">posts</span>
+      <span class="pane-title" id="tuiTagsPreviewTitle">
+        {firstTag ? (
+          <>
+            posts :: <span class="mtag note">[{firstTag[0]}]</span> ({firstTag[1].length})
+          </>
+        ) : (
+          "posts"
+        )}
+      </span>
       <span class="pane-meta">
-        <a id="tuiTagsDirectLink" href="/tags" style="color:var(--t-cyan)">[open tag page --&gt;]</a>
+        <a
+          id="tuiTagsDirectLink"
+          href={firstTag ? tagHref(firstTag[0]) : "/tags"}
+          style="color:var(--t-cyan)"
+        >
+          [open tag page --&gt;]
+        </a>
       </span>
     </div>
-    <div class="tui-post-list" id="tuiTagsPostList"></div>
+    <div class="tui-post-list" id="tuiTagsPostList">
+      {
+        firstTag &&
+          firstTag[1].map((p) => (
+            <a class="tui-post-row" href={`/${p.slug}`}>
+              <span class="tui-row-ptr">--&gt;</span>
+              <span class="tui-row-date">{p.date}</span>
+              <div class="tui-row-main">
+                <span class="tui-row-title">{p.title}</span>
+                {p.description && <div class="tui-row-excerpt">{p.description}</div>}
+              </div>
+            </a>
+          ))
+      }
+    </div>
     <div class="pane-legend-bottom">h =&gt; tags · Enter ==&gt; [Z]</div>
   </section>
 </div>
 
-<script type="application/json" id="tuiTagsData" set:html={JSON.stringify(sortedTags)} />
-
-<script is:inline>
-(() => {
-  const root = document.getElementById("tuiTagsSplit");
-  const dataEl = document.getElementById("tuiTagsData");
-  if (!root || !dataEl) return;
-
-  const TAGS = JSON.parse(dataEl.textContent || "[]");
-  if (!TAGS.length) return;
-  const isTui = () => document.documentElement.dataset.ui === "tui";
-
-  let focusCol = "left";
-  let tagIdx = 0;
-  let postIdx = 0;
-
-  const render = () => {
-    const [tagName, posts] = TAGS[tagIdx];
-    if (postIdx >= posts.length) postIdx = Math.max(0, posts.length - 1);
-
-    document.getElementById("tuiTagsLeft")?.classList.toggle("focused", focusCol === "left");
-    document.getElementById("tuiTagsRight")?.classList.toggle("focused", focusCol === "right");
-
-    const col = document.getElementById("tuiTagsCol");
-    if (col) {
-      col.innerHTML = TAGS.map(
-        ([t, arr], i) => `
-        <button type="button" class="tui-tag-list-item ${i === tagIdx ? "cursor" : ""}" data-ti="${i}">
-          <span>${i === tagIdx ? "==> " : "    "}<span class="mtag note">[${t}]</span></span>
-          <span style="color:var(--tui-muted);font-size:12px">${arr.length}</span>
-        </button>`,
-      ).join("");
-      col.querySelectorAll("[data-ti]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          tagIdx = Number(btn.getAttribute("data-ti"));
-          postIdx = 0;
-          focusCol = "left";
-          render();
-        });
-      });
-    }
-
-    const title = document.getElementById("tuiTagsPreviewTitle");
-    if (title) title.innerHTML = `posts :: <span class="mtag note">[${tagName}]</span> (${posts.length})`;
-    const link = document.getElementById("tuiTagsDirectLink");
-    if (link) link.setAttribute("href", `/tags/${encodeURIComponent(tagName)}/1`);
-
-    const listBox = document.getElementById("tuiTagsPostList");
-    if (listBox) {
-      listBox.innerHTML = posts
-        .map(
-          (p, i) => `
-          <a class="tui-post-row ${focusCol === "right" && i === postIdx ? "cursor" : ""}" href="/${p.slug}">
-            <span class="tui-row-ptr">${focusCol === "right" && i === postIdx ? "==>" : "-->"}</span>
-            <span class="tui-row-date">${p.date}</span>
-            <div class="tui-row-main">
-              <span class="tui-row-title">${p.title}</span>
-              ${p.description ? `<div class="tui-row-excerpt">${p.description}</div>` : ""}
-            </div>
-          </a>`,
-        )
-        .join("");
-    }
-    window.__augistsTui?.updateStatusPos?.(`${tagIdx + 1}/${TAGS.length}`);
+<script>
+  const boot = () => {
+    void import("../scripts/tui-tags-split").then((m) => m.initTuiTagsSplit());
   };
-
-  window.addEventListener("tui:gg", () => {
-    if (focusCol === "left") { tagIdx = 0; postIdx = 0; }
-    else postIdx = 0;
-    render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  if (document.documentElement.dataset.ui === "tui") {
+    boot();
+  }
+  window.addEventListener("augists:ui-changed", (e) => {
+    if ((e as CustomEvent).detail === "tui") boot();
   });
-
-  document.addEventListener("keydown", (e) => {
-    if (!isTui()) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const ae = document.activeElement;
-    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
-    if (document.getElementById("tuiPaletteModal")?.classList.contains("open")) return;
-    if (document.getElementById("tuiHelpModal")?.classList.contains("open")) return;
-
-    const posts = TAGS[tagIdx][1];
-    if (e.key === "G") {
-      e.preventDefault();
-      if (focusCol === "left") { tagIdx = TAGS.length - 1; postIdx = 0; }
-      else postIdx = Math.max(0, posts.length - 1);
-      render();
-      document.querySelector(focusCol === "left" ? ".tui-tag-list-item.cursor" : "#tuiTagsPostList .tui-post-row.cursor")?.scrollIntoView({ block: "nearest" });
-      return;
-    }
-    if (e.key === "q") { e.preventDefault(); location.href = "/"; return; }
-    if (e.key === "l" || e.key === "ArrowRight") { e.preventDefault(); focusCol = "right"; render(); }
-    else if (e.key === "h" || e.key === "ArrowLeft") { e.preventDefault(); focusCol = "left"; render(); }
-    else if (e.key === "j" || e.key === "ArrowDown") {
-      e.preventDefault();
-      if (focusCol === "left") { tagIdx = (tagIdx + 1) % TAGS.length; postIdx = 0; }
-      else postIdx = Math.min(posts.length - 1, postIdx + 1);
-      render();
-      document.querySelector(focusCol === "left" ? ".tui-tag-list-item.cursor" : "#tuiTagsPostList .tui-post-row.cursor")?.scrollIntoView({ block: "nearest" });
-    } else if (e.key === "k" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (focusCol === "left") { tagIdx = (tagIdx - 1 + TAGS.length) % TAGS.length; postIdx = 0; }
-      else postIdx = Math.max(0, postIdx - 1);
-      render();
-      document.querySelector(focusCol === "left" ? ".tui-tag-list-item.cursor" : "#tuiTagsPostList .tui-post-row.cursor")?.scrollIntoView({ block: "nearest" });
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      if (focusCol === "left") { focusCol = "right"; render(); }
-      else if (posts[postIdx]) location.href = `/${posts[postIdx].slug}`;
-    }
-  });
-
-  render();
-})();
 </script>

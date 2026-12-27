@@ -1,5 +1,5 @@
 ---
-import ThemeToggle from "./ThemeToggle";
+import ThemeToggle from "./ThemeToggle.astro";
 import Navigation from "./Navigation.astro";
 import IconMail from "../assets/icons/mail.svg";
 import IconRss from "../assets/icons/rss.svg";
@@ -57,7 +57,7 @@ const currentYear = new Date().getFullYear();
         >
           &gt;_
         </button>
-        <ThemeToggle client:idle />
+        <ThemeToggle />
       </div>
     </div>
   </div>

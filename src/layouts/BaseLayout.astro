@@ -6,11 +6,12 @@ export interface Props {
   url?: string;
   pubDate?: Date;
   isArticle?: boolean;
+  noindex?: boolean;
+  tags?: string[];
 }
 
 import "@fontsource-variable/space-grotesk";
 import "@fontsource/ibm-plex-mono";
-import "katex/dist/katex.min.css";
 import Seo from "../components/Seo.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -27,6 +28,8 @@ const {
   url = new URL(Astro.url.pathname, siteConfig.url).toString(),
   pubDate,
   isArticle = false,
+  noindex = false,
+  tags = [],
 } = Astro.props;
 
 const pageTitle =
@@ -44,30 +47,17 @@ const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/400.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/400-italic.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/600.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/700.css"
-    />
     <Seo
       title={pageTitle}
       description={description}
       author={author}
       url={url}
       pubDate={pubDate}
+      isArticle={isArticle}
+      noindex={noindex}
+      tags={tags}
     />
+    <slot name="head" />
     <script is:inline define:vars={{ desktopTuiProb, mobileTuiProb }}>
       (() => {
         const root = document.documentElement;
@@ -134,6 +124,25 @@ const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
 
         root.dataset.ui = ui;
 
+        // Load Maple Mono webfonts asynchronously only when TUI mode is active
+        if (ui === "tui") {
+          const preconnect = document.createElement("link");
+          preconnect.rel = "preconnect";
+          preconnect.href = "https://cdn.jsdelivr.net";
+          preconnect.crossOrigin = "";
+          preconnect.setAttribute("data-maple-font", "1");
+          document.head.appendChild(preconnect);
+
+          const weights = ["400", "400-italic", "600", "700"];
+          for (const w of weights) {
+            const link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = `https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/${w}.css`;
+            link.setAttribute("data-maple-font", "1");
+            document.head.appendChild(link);
+          }
+        }
+
         // 2. Restore TUI preferences (scheme, ligatures, prose font)
         let scheme = "tokyonight";
         let liga = "on";
@@ -156,7 +165,10 @@ const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
         if (ui === "tui") {
           theme = scheme === "alabaster" ? "light" : "dark";
         } else {
-          const saved = localStorage.getItem("theme");
+          let saved = null;
+          try {
+            saved = localStorage.getItem("theme");
+          } catch {}
           const prefersDark = window.matchMedia(
             "(prefers-color-scheme: dark)",
           ).matches;

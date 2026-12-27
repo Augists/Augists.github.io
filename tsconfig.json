@@ -4,8 +4,6 @@
   "exclude": ["dist"],
   "compilerOptions": {
     "allowJs": true,
-    "strictNullChecks": true,
-    "jsx": "react-jsx",
-    "jsxImportSource": "react"
+    "strictNullChecks": true
   }
 }
