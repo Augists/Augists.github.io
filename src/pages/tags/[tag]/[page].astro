@@ -1,49 +1,43 @@
 ---
+import type { GetStaticPathsOptions, Page } from "astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import PostCard from "../../../components/PostCard.astro";
-import { getCollection } from "astro:content";
 import Pagination from "../../../components/Pagination.astro";
 import type { BlogType } from "../../../content.config";
 import { siteConfig } from "../../../config/site";
+import { formatIsoDate, getSortedPosts, tagToSlug } from "../../../utils/posts";
 
-export async function getStaticPaths({ paginate }: { paginate: any }) {
-  const blogs: BlogType[] = await getCollection("posts");
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const blogs = await getSortedPosts();
   const tags = [...new Set(blogs.flatMap((blog) => blog.data.tags))];
 
-  return tags.flatMap((tag) => {
-    const encodedTag = encodeURIComponent(tag);
-    const filteredBlogs = blogs
-      .filter((blog) => blog.data.tags.includes(tag))
-      .sort(
-        (a, b) =>
-          new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-      );
+  return tags.flatMap((tagName) => {
+    const tagSlug = tagToSlug(tagName);
+    const filteredBlogs = blogs.filter((blog) =>
+      blog.data.tags.includes(tagName),
+    );
     return paginate(filteredBlogs, {
-      params: { tag: encodedTag },
+      params: { tag: tagSlug },
+      props: { tagName },
       pageSize: 15,
     });
   });
 }
 
-const { page } = Astro.props as {
-  page: {
-    data: BlogType[];
-    currentPage: number;
-    lastPage: number;
-    total: number;
-    size: number;
-    url: { prev?: string; next?: string };
-  };
-};
+interface Props {
+  page: Page<BlogType>;
+  tagName: string;
+}
+
+const { page, tagName } = Astro.props;
 const { tag } = Astro.params as { tag: string };
-const decodedTag = decodeURIComponent(tag);
+const displayTag = tagName || tag;
 const startIndex = (page.currentPage - 1) * (page.size ?? 15);
-const formatIsoDate = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <BaseLayout
-  title={`标签 | ${decodedTag}`}
-  description={`与 ${decodedTag} 相关的文章`}
+  title={`标签 | ${displayTag}`}
+  description={`与 ${displayTag} 相关的文章`}
   author={siteConfig.author}
   url={`${siteConfig.url}/tags/${tag}/${page.currentPage}`}
 >
@@ -56,7 +50,7 @@ const formatIsoDate = (d: Date) => d.toISOString().slice(0, 10);
     </a>
     <div class="flex flex-wrap items-baseline justify-between gap-4">
       <h1 class="editorial-h1">
-        #{decodedTag}
+        #{displayTag}
       </h1>
       <span class="font-mono text-xs text-muted">
         {page.total} PUBLICATIONS

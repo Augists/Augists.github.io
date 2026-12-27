@@ -2,7 +2,7 @@ import { defineCollection, z } from "astro:content";
 
 const posts = defineCollection({
   type: "content",
-  schema: ({}) =>
+  schema: () =>
     z.object({
       title: z.string(),
       description: z.string(),
@@ -23,16 +23,6 @@ const posts = defineCollection({
     }),
 });
 
-const pages = defineCollection({
-  type: "content",
-  schema: ({}) =>
-    z.object({
-      title: z.string(),
-      description: z.string().optional(),
-      date: z.coerce.date().optional(),
-    }),
-});
-
-export const collections = { posts, pages };
+export const collections = { posts };
 
 export type BlogType = import("astro:content").CollectionEntry<"posts">;

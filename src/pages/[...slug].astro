@@ -1,34 +1,33 @@
 ---
-import { render, getCollection } from "astro:content";
+import { render } from "astro:content";
 import BlogLayout from "../layouts/BlogLayout.astro";
 import type { BlogType } from "../content.config";
+import {
+  calculateReadTime,
+  getSortedPosts,
+  hasMathContent,
+} from "../utils/posts";
 
 export async function getStaticPaths() {
-  const blogs: BlogType[] = (await getCollection("posts")).sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-  );
+  const blogs = await getSortedPosts();
 
-  const blogsWithTime = blogs.map((blog) => {
-    const text = blog.body ?? "";
-    const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length;
-    const latin = text
-      .replace(/[\u4e00-\u9fa5]/g, " ")
-      .split(/\s+/)
-      .filter(Boolean).length;
-    const minutes = Math.max(1, Math.ceil((cjk + latin) / 300));
+  const blogsWithMeta = blogs.map((blog) => ({
+    blog,
+    readTime: blog.data.readTime ?? calculateReadTime(blog.body),
+    hasMath: hasMathContent(blog.body, blog.data.mathjax),
+  }));
 
-    return { ...blog, data: { ...blog.data, readTime: minutes } };
-  });
-
-  return blogsWithTime.map((blog: BlogType, index: number) => {
-    const newer = index > 0 ? blogsWithTime[index - 1] : null;
+  return blogsWithMeta.map(({ blog, readTime, hasMath }, index) => {
+    const newer = index > 0 ? blogsWithMeta[index - 1].blog : null;
     const older =
-      index < blogsWithTime.length - 1 ? blogsWithTime[index + 1] : null;
+      index < blogsWithMeta.length - 1 ? blogsWithMeta[index + 1].blog : null;
 
     return {
       params: { slug: blog.slug },
       props: {
         blog,
+        readTime,
+        hasMath,
         prevPost: older
           ? { title: older.data.title, slug: older.slug, date: older.data.date }
           : null,
@@ -40,14 +39,29 @@ export async function getStaticPaths() {
   });
 }
 
-const { blog, prevPost, nextPost } = Astro.props;
+interface AdjacentPost {
+  title: string;
+  slug: string;
+  date: Date;
+}
+
+interface Props {
+  blog: BlogType;
+  readTime: number;
+  hasMath: boolean;
+  prevPost: AdjacentPost | null;
+  nextPost: AdjacentPost | null;
+}
+
+const { blog, readTime, hasMath, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(blog);
 ---
 
 <BlogLayout
   frontmatter={blog.data}
   headings={headings}
-  readTime={blog.data.readTime}
+  readTime={readTime}
+  hasMath={hasMath}
   slug={blog.slug}
   prevPost={prevPost}
   nextPost={nextPost}

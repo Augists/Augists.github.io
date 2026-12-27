@@ -1,4 +1,4 @@
-﻿export interface GalleryPhoto {
+export interface GalleryPhoto {
   src: string;
   series: string;
 }

@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import TuiTagsSplit from "../../components/TuiTagsSplit.astro";
 import type { BlogType } from "../../content.config";
 import { siteConfig } from "../../config/site";
+import { tagHref } from "../../utils/posts";
 
 const blogs: BlogType[] = await getCollection("posts");
 const counts: Record<string, number> = {};
@@ -46,7 +47,7 @@ const sortedTags = Object.entries(counts).sort((a, b) => {
       {
         sortedTags.map(([tag, count]) => (
           <a
-            href={`/tags/${encodeURIComponent(tag)}/1`}
+            href={tagHref(tag)}
             class="editorial-pill text-[0.82rem] text-foreground hover:border-accent hover:bg-accent hover:text-accent-ink"
             title={`${tag} · ${count} 篇`}
           >

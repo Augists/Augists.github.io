@@ -1,25 +1,20 @@
 ---
-import { getCollection } from "astro:content";
-import type { BlogType } from "../content.config";
 import FeatureCard from "./FeatureCard.astro";
 import PostCard from "./PostCard.astro";
+import {
+  calculateReadTime,
+  formatIsoDate,
+  getSortedPosts,
+} from "../utils/posts";
 
-const blogs: BlogType[] = await getCollection("posts");
-const blogsWithReadTime = blogs
-  .map((blog) => {
-    const text = blog.body ?? "";
-    const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length;
-    const latin = text
-      .replace(/[\u4e00-\u9fa5]/g, " ")
-      .split(/\s+/)
-      .filter(Boolean).length;
-    const minutes = Math.max(1, Math.ceil((cjk + latin) / 300));
-    return {
-      ...blog,
-      data: { ...blog.data, readTime: minutes },
-    };
-  })
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const blogs = await getSortedPosts();
+const blogsWithReadTime = blogs.map((blog) => ({
+  ...blog,
+  data: {
+    ...blog.data,
+    readTime: blog.data.readTime ?? calculateReadTime(blog.body),
+  },
+}));
 
 const pinnedBlogs = blogsWithReadTime.filter((blog) => blog.data.featured);
 const coverBlogs =
@@ -34,8 +29,6 @@ const coverSlugs = new Set(coverBlogs.map((b) => b.slug));
 const recentBlogs = blogsWithReadTime
   .filter((b) => !coverSlugs.has(b.slug))
   .slice(0, 8);
-
-const formatIsoDate = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <section class="editorial-rule border-b-[1.5px] py-9">

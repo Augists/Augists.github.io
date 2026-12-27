@@ -69,7 +69,7 @@ export const friendLinks = [
     url: "https://jczhang.top/",
     description: "linux上一些小技巧和论文阅读笔记",
     avatar:
-      "https://jcpic-1257770352.cos.ap-beijing.myqcloud.com/https://jcpic-1257770352.cos.ap-beijing.myqcloud.comflash5.png",
+      "https://jcpic-1257770352.cos.ap-beijing.myqcloud.com/flash5.png",
   },
   {
     name: "leah5w",

@@ -71,7 +71,6 @@ const seriesList = [...new Set(orderedPhotos.map((p) => p.series))];
               decoding="async"
               referrerpolicy="no-referrer"
               class="block size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              onerror="this.closest('[data-photo-card]').setAttribute('data-broken','1');this.closest('[data-photo-card]').style.display='none';"
             />
           </button>
           <figcaption class="mt-2.5 flex items-center justify-between gap-2 px-0.5 font-mono text-[0.7rem] text-muted">
@@ -127,94 +126,139 @@ const seriesList = [...new Set(orderedPhotos.map((p) => p.series))];
   </div>
 </BaseLayout>
 
-<script is:inline>
-  (() => {
-    const filterButtons = Array.from(
-      document.querySelectorAll("[data-gallery-filters] [data-series]"),
+<script>
+  const filterButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(
+      "[data-gallery-filters] [data-series]",
+    ),
+  );
+  const cards = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-photo-card]"),
+  );
+  const countEl = document.querySelector<HTMLElement>("[data-gallery-count]");
+
+  let activeSeries = "ALL";
+
+  const getValidCards = () =>
+    cards.filter((c) => c.getAttribute("data-broken") !== "1");
+
+  const getVisibleCards = () =>
+    getValidCards().filter(
+      (c) =>
+        activeSeries === "ALL" ||
+        c.getAttribute("data-series") === activeSeries,
     );
-    const cards = Array.from(document.querySelectorAll("[data-photo-card]"));
-    const countEl = document.querySelector("[data-gallery-count]");
 
-    let activeSeries = "ALL";
+  const syncCounts = () => {
+    const valid = getValidCards();
+    const bySeries: Record<string, number> = {};
+    for (const card of valid) {
+      const s = card.getAttribute("data-series") || "";
+      bySeries[s] = (bySeries[s] || 0) + 1;
+    }
 
-    const getVisibleCards = () =>
-      cards.filter(
-        (c) =>
-          c.getAttribute("data-broken") !== "1" &&
-          (activeSeries === "ALL" || c.getAttribute("data-series") === activeSeries),
-      );
+    for (const btn of filterButtons) {
+      const series = btn.getAttribute("data-series") || "ALL";
+      const n = series === "ALL" ? valid.length : (bySeries[series] || 0);
+      btn.textContent = `${series} (${n})`;
+    }
 
-    const applyFilter = (series) => {
-      activeSeries = series;
-      filterButtons.forEach((b) =>
-        b.classList.toggle("is-active", b.getAttribute("data-series") === series),
-      );
-      let visibleCount = 0;
-      cards.forEach((c) => {
-        if (c.getAttribute("data-broken") === "1") {
-          c.style.display = "none";
-          return;
-        }
-        const match = series === "ALL" || c.getAttribute("data-series") === series;
-        c.style.display = match ? "" : "none";
-        if (match) visibleCount += 1;
-      });
-      if (countEl) countEl.textContent = `${visibleCount} FRAMES`;
-    };
+    if (countEl) {
+      countEl.textContent = `${getVisibleCards().length} FRAMES`;
+    }
+  };
 
-    filterButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyFilter(btn.getAttribute("data-series") || "ALL");
-      });
+  const applyFilter = (series: string) => {
+    activeSeries = series;
+    filterButtons.forEach((b) =>
+      b.classList.toggle("is-active", b.getAttribute("data-series") === series),
+    );
+    cards.forEach((c) => {
+      if (c.getAttribute("data-broken") === "1") {
+        c.style.display = "none";
+        return;
+      }
+      const match =
+        series === "ALL" || c.getAttribute("data-series") === series;
+      c.style.display = match ? "" : "none";
     });
+    syncCounts();
+  };
 
-    // Lightbox
-    const modal = document.querySelector("[data-lightbox]");
-    const imgEl = document.querySelector("[data-lightbox-img]");
-    const capEl = document.querySelector("[data-lightbox-cap]");
-    let currentIdx = -1;
+  const markBroken = (card: HTMLElement) => {
+    if (card.getAttribute("data-broken") === "1") return;
+    card.setAttribute("data-broken", "1");
+    card.style.display = "none";
+    syncCounts();
+  };
 
-    const showAt = (idx) => {
+  cards.forEach((card) => {
+    const img = card.querySelector<HTMLImageElement>("img");
+    if (!img) return;
+    img.addEventListener("error", () => markBroken(card));
+    if (img.complete && img.naturalWidth === 0) {
+      markBroken(card);
+    }
+  });
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyFilter(btn.getAttribute("data-series") || "ALL");
+    });
+  });
+
+  // Lightbox
+  const modal = document.querySelector<HTMLElement>("[data-lightbox]");
+  const imgEl = document.querySelector<HTMLImageElement>("[data-lightbox-img]");
+  const capEl = document.querySelector<HTMLElement>("[data-lightbox-cap]");
+  let currentIdx = -1;
+
+  const showAt = (idx: number) => {
+    const list = getVisibleCards();
+    if (!list.length || !modal || !imgEl || !capEl) return;
+    currentIdx = (idx + list.length) % list.length;
+    const card = list[currentIdx];
+    imgEl.src = card.getAttribute("data-src") || "";
+    capEl.textContent = `${String(currentIdx + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")} · ${card.getAttribute("data-series") || ""}`;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeModal = () => {
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    document.body.style.overflow = "";
+  };
+
+  cards.forEach((card) => {
+    const trigger = card.querySelector<HTMLElement>("[data-lightbox-trigger]");
+    trigger?.addEventListener("click", () => {
       const list = getVisibleCards();
-      if (!list.length || !modal || !imgEl || !capEl) return;
-      currentIdx = (idx + list.length) % list.length;
-      const card = list[currentIdx];
-      imgEl.src = card.getAttribute("data-src") || "";
-      capEl.textContent = `${String(currentIdx + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")} · ${card.getAttribute("data-series") || ""}`;
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      document.body.style.overflow = "hidden";
-    };
-
-    const closeModal = () => {
-      if (!modal) return;
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      document.body.style.overflow = "";
-    };
-
-    cards.forEach((card) => {
-      const trigger = card.querySelector("[data-lightbox-trigger]");
-      trigger?.addEventListener("click", () => {
-        const list = getVisibleCards();
-        const idx = list.indexOf(card);
-        if (idx >= 0) showAt(idx);
-      });
+      const idx = list.indexOf(card);
+      if (idx >= 0) showAt(idx);
     });
+  });
 
-    document.querySelector("[data-lightbox-close]")?.addEventListener("click", closeModal);
-    document.querySelector("[data-lightbox-prev]")?.addEventListener("click", () => showAt(currentIdx - 1));
-    document.querySelector("[data-lightbox-next]")?.addEventListener("click", () => showAt(currentIdx + 1));
+  document
+    .querySelector("[data-lightbox-close]")
+    ?.addEventListener("click", closeModal);
+  document
+    .querySelector("[data-lightbox-prev]")
+    ?.addEventListener("click", () => showAt(currentIdx - 1));
+  document
+    .querySelector("[data-lightbox-next]")
+    ?.addEventListener("click", () => showAt(currentIdx + 1));
 
-    modal?.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
 
-    window.addEventListener("keydown", (e) => {
-      if (!modal || modal.classList.contains("hidden")) return;
-      if (e.key === "Escape") closeModal();
-      if (e.key === "ArrowLeft") showAt(currentIdx - 1);
-      if (e.key === "ArrowRight") showAt(currentIdx + 1);
-    });
-  })();
+  window.addEventListener("keydown", (e) => {
+    if (!modal || modal.classList.contains("hidden")) return;
+    if (e.key === "Escape") closeModal();
+    if (e.key === "ArrowLeft") showAt(currentIdx - 1);
+    if (e.key === "ArrowRight") showAt(currentIdx + 1);
+  });
 </script>

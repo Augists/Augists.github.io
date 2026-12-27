@@ -1,38 +1,29 @@
 ---
-import { getCollection } from "astro:content";
+import type { GetStaticPathsOptions, Page } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { BlogType } from "../../content.config";
 import { siteConfig } from "../../config/site";
 import ArchiveDynamic from "../../components/ArchiveDynamic.astro";
+import { getSortedPosts } from "../../utils/posts";
 
-const blogs = await getCollection("posts");
-const years = [
-  ...new Set(
-    blogs.map((blog: BlogType) => new Date(blog.data.date).getFullYear()),
-  ),
-].sort((a, b) => Number(b) - Number(a));
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const blogs = await getSortedPosts();
+  const years = [
+    ...new Set(blogs.map((blog) => blog.data.date.getFullYear())),
+  ].sort((a, b) => b - a);
 
-export async function getStaticPaths({
-  paginate,
-}: {
-  paginate: (data: BlogType[], options: { pageSize: number }) => unknown;
-}) {
-  const blogs = await getCollection("posts");
-  blogs.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-
-  return paginate(blogs, { pageSize: 15 });
+  return paginate(blogs, {
+    props: { years },
+    pageSize: 15,
+  });
 }
 
-const { page } = Astro.props as {
-  page: {
-    data: BlogType[];
-    currentPage: number;
-    lastPage: number;
-    total: number;
-    size: number;
-    url: { prev?: string; next?: string };
-  };
-};
+interface Props {
+  page: Page<BlogType>;
+  years: number[];
+}
+
+const { page, years } = Astro.props;
 ---
 
 <BaseLayout
