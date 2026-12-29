@@ -267,7 +267,7 @@ export function initTuiDashboard(): void {
 
   /* Dashboard keyboard engine */
   document.addEventListener("keydown", (e) => {
-    if (!isTui()) return;
+    if (e.defaultPrevented || !isTui()) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const ae = document.activeElement;
     if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
