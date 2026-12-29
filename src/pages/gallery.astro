@@ -10,9 +10,14 @@ const seriesList = [...new Set(orderedPhotos.map((p) => p.series))];
 
 <BaseLayout
   title="画廊"
-  description="Augists 的摄影作品与日常光影记录"
+  description="Augists 的街头摄影、胶片与旅途光影作品集，收录扫街大队与日常拍摄的精选画面。"
   author={siteConfig.author}
-  url={`${siteConfig.url}/gallery`}
+  url={`${siteConfig.url}/gallery/`}
+  pageType="collection"
+  breadcrumbs={[
+    { name: "首页", url: "/" },
+    { name: "画廊", url: "/gallery/" },
+  ]}
 >
   <header class="editorial-rule border-b-[1.5px] pb-7 mb-8">
     <div class="editorial-kicker mb-2">PHOTOGRAPHY &amp; FIELD FRAMES</div>

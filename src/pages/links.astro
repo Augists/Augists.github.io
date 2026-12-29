@@ -22,9 +22,14 @@ const orgs = enriched.filter((l) => l.isOrg);
 
 <BaseLayout
   title="友链"
-  description="朋友们的博客和站点"
+  description="Augists 的友情链接与博客导航，收录技术朋友们的独立博客、XJTU ANTS NetVerify Lab 及 NAOSI 等开源与学术社区。"
   author={siteConfig.author}
-  url={`${siteConfig.url}/links`}
+  url={`${siteConfig.url}/links/`}
+  pageType="collection"
+  breadcrumbs={[
+    { name: "首页", url: "/" },
+    { name: "友链", url: "/links/" },
+  ]}
 >
   <header class="editorial-rule border-b-[1.5px] pb-7 mb-9">
     <div class="editorial-kicker mb-2">NETWORK &amp; BLOGROLL</div>

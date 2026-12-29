@@ -1,5 +1,5 @@
 ---
-const { title, date, url, tags = [], index, readTime } = Astro.props;
+const { title, date, isoDate, url, tags = [], index, readTime } = Astro.props;
 const numLabel =
   typeof index === "number" ? String(index).padStart(2, "0") : "—";
 ---
@@ -32,9 +32,12 @@ const numLabel =
     }
   </div>
 
-  <span class="font-mono text-xs text-muted whitespace-nowrap">
+  <time
+    datetime={isoDate || date}
+    class="font-mono text-xs text-muted whitespace-nowrap"
+  >
     {date}
-  </span>
+  </time>
 
   <span
     aria-hidden="true"

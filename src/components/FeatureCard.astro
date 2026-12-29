@@ -1,5 +1,7 @@
 ---
-const { title, description = "", date, url, tags = [], readTime, kicker } = Astro.props;
+import { sanitizeDescription } from "../utils/posts";
+const { title, description = "", date, isoDate, url, tags = [], readTime, kicker } = Astro.props;
+const cleanDesc = sanitizeDescription(description);
 ---
 
 <a
@@ -8,7 +10,9 @@ const { title, description = "", date, url, tags = [], readTime, kicker } = Astr
 >
   <div>
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <span class="editorial-kicker">{kicker || `FEATURED · ${date}`}</span>
+      <span class="editorial-kicker">
+        {kicker || "FEATURED"} · <time datetime={isoDate || date}>{date}</time>
+      </span>
       {
         readTime && (
           <span class="font-mono text-[0.72rem] text-muted">{readTime} MIN</span>
@@ -21,9 +25,9 @@ const { title, description = "", date, url, tags = [], readTime, kicker } = Astr
       {title}
     </h3>
     {
-      description && (
+      cleanDesc && (
         <p class="mt-3 line-clamp-3 text-[0.92rem] leading-[1.75] text-muted">
-          {description}
+          {cleanDesc}
         </p>
       )
     }

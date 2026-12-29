@@ -19,13 +19,24 @@ const sortedTags = Object.entries(counts).sort((a, b) => {
   if (b[1] !== a[1]) return b[1] - a[1];
   return a[0].localeCompare(b[0]);
 });
+
+const topTagNames = sortedTags
+  .slice(0, 6)
+  .map(([t]) => t)
+  .join("、");
+const pageDescription = `按主题浏览 Augists 博客的全部 ${sortedTags.length} 个标签分类，共 ${blogs.length} 篇文章，涵盖 ${topTagNames} 等技术与生活主题。`;
 ---
 
 <BaseLayout
   title="标签"
-  description="所有标签"
+  description={pageDescription}
   author={siteConfig.author}
-  url={`${siteConfig.url}/tags`}
+  url={`${siteConfig.url}/tags/`}
+  pageType="collection"
+  breadcrumbs={[
+    { name: "首页", url: "/" },
+    { name: "标签", url: "/tags/" },
+  ]}
 >
   <div data-classic-only>
     <header class="editorial-rule border-b-[1.5px] pb-7 mb-9">

@@ -1,6 +1,7 @@
 import {
   escapeHtml,
   fetchAllPosts,
+  postHref,
   tagHref,
   type ClientPost,
 } from "./dom";
@@ -88,9 +89,9 @@ export async function initTuiTagsSplit(): Promise<void> {
       listBox.innerHTML = tagPosts
         .map(
           (p, i) => `
-          <a class="tui-post-row ${focusCol === "right" && i === postIdx ? "cursor" : ""}" href="/${escapeHtml(p.slug)}">
+          <a class="tui-post-row ${focusCol === "right" && i === postIdx ? "cursor" : ""}" href="${escapeHtml(postHref(p.slug))}">
             <span class="tui-row-ptr">${focusCol === "right" && i === postIdx ? "==>" : "-->"}</span>
-            <span class="tui-row-date">${escapeHtml(p.date)}</span>
+            <time class="tui-row-date" datetime="${escapeHtml(p.date)}">${escapeHtml(p.date)}</time>
             <div class="tui-row-main">
               <span class="tui-row-title">${escapeHtml(p.title)}</span>
               ${p.description ? `<div class="tui-row-excerpt">${escapeHtml(p.description)}</div>` : ""}
@@ -193,7 +194,7 @@ export async function initTuiTagsSplit(): Promise<void> {
         focusCol = "right";
         render();
       } else if (tagPosts[postIdx]) {
-        location.href = `/${tagPosts[postIdx].slug}`;
+        location.href = postHref(tagPosts[postIdx].slug);
       }
     }
   });

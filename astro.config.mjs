@@ -6,6 +6,15 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import remarkHexoNote from "./src/utils/remark-hexo-note.js";
 import remarkNormalizeCodeLang from "./src/utils/remark-normalize-code-lang.js";
+import remarkDemoteH1 from "./src/utils/remark-demote-h1.js";
+import rehypeOptimizeImages from "./src/utils/rehype-optimize-images.js";
+import {
+  buildSitemapLastmodMap,
+  shouldIncludeInSitemap,
+} from "./src/utils/sitemap-meta.mjs";
+
+const SITE_URL = "https://augists.top";
+const sitemapLastmod = buildSitemapLastmodMap(SITE_URL);
 
 // https://astro.build/config
 export default defineConfig({
@@ -15,11 +24,33 @@ export default defineConfig({
   devToolbar: {
     enabled: false,
   },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: shouldIncludeInSitemap,
+      namespaces: {
+        news: false,
+        xhtml: false,
+        image: false,
+        video: false,
+      },
+      serialize(item) {
+        const lastmod = sitemapLastmod.get(item.url);
+        if (lastmod) {
+          item.lastmod = lastmod.toISOString();
+        }
+        return item;
+      },
+    }),
+  ],
 
   markdown: {
-    remarkPlugins: [remarkNormalizeCodeLang, remarkMath, remarkHexoNote],
-    rehypePlugins: [rehypeKatex],
+    remarkPlugins: [
+      remarkNormalizeCodeLang,
+      remarkMath,
+      remarkHexoNote,
+      remarkDemoteH1,
+    ],
+    rehypePlugins: [rehypeKatex, rehypeOptimizeImages],
     shikiConfig: {
       defaultColor: false,
       themes: {
@@ -34,6 +65,7 @@ export default defineConfig({
     prefetchAll: true,
   },
 
+  trailingSlash: "always",
   output: "static",
-  site: "https://augists.top",
+  site: SITE_URL,
 });

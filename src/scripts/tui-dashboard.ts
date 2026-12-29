@@ -2,6 +2,7 @@ import {
   escapeHtml,
   fetchAllPosts,
   getTagCls,
+  postHref,
   type ClientPost,
 } from "./dom";
 import "./tui-types";
@@ -35,7 +36,7 @@ export function initTuiDashboard(): void {
         (el) => (el.textContent || "").replace(/^\[|\]$/g, ""),
       );
       return {
-        slug: href.replace(/^\//, ""),
+        slug: href.replace(/^\/+|\/+$/g, ""),
         title,
         description,
         date,
@@ -148,9 +149,9 @@ export function initTuiDashboard(): void {
           )
           .join("");
         return `
-          <a class="tui-post-row ${active ? "cursor" : ""}" href="/${escapeHtml(p.slug)}" data-post-idx="${idx}">
+          <a class="tui-post-row ${active ? "cursor" : ""}" href="${escapeHtml(postHref(p.slug))}" data-post-idx="${idx}">
             <span class="tui-row-ptr">${active ? "==>" : "  ·"}</span>
-            <span class="tui-row-date">${escapeHtml(p.date)}</span>
+            <time class="tui-row-date" datetime="${escapeHtml(p.date)}">${escapeHtml(p.date)}</time>
             <div class="tui-row-main">
               <span class="tui-row-title">${escapeHtml(p.title)}</span>
               ${p.description ? `<div class="tui-row-excerpt">${escapeHtml(p.description)}</div>` : ""}
@@ -377,7 +378,7 @@ export function initTuiDashboard(): void {
       } else if (st.pane === 4) {
         root.querySelector<HTMLElement>(`[data-p4-idx="${st.p4Idx}"]`)?.click();
       } else if (list[st.postIdx]) {
-        location.href = `/${list[st.postIdx].slug}`;
+        location.href = postHref(list[st.postIdx].slug);
       }
     }
   });

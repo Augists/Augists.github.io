@@ -13,13 +13,29 @@ const { frontmatter, readTime, slug } = Astro.props;
 const tags: string[] = Array.isArray(frontmatter.tags) ? frontmatter.tags : [];
 const minutes = readTime ?? "";
 const dateFormatted = formatIsoDate(frontmatter.date);
+const dateIso = frontmatter.date.toISOString();
+const updatedFormatted = frontmatter.updated
+  ? formatIsoDate(frontmatter.updated)
+  : null;
+const updatedIso = frontmatter.updated?.toISOString();
 ---
 
 <div class="flex flex-wrap gap-x-8 gap-y-4 lg:flex-col lg:gap-4 font-mono text-xs">
   <div>
     <div class="editorial-kicker mb-1">DATE</div>
-    <div class="text-foreground">{dateFormatted}</div>
+    <time datetime={dateIso} class="text-foreground">{dateFormatted}</time>
   </div>
+
+  {
+    updatedFormatted && updatedIso && updatedFormatted !== dateFormatted && (
+      <div>
+        <div class="editorial-kicker mb-1">UPDATED</div>
+        <time datetime={updatedIso} class="text-foreground">
+          {updatedFormatted}
+        </time>
+      </div>
+    )
+  }
 
   {
     minutes && (

@@ -2,6 +2,7 @@ import {
   ensureMapleFonts,
   escapeHtml,
   fetchAllPosts,
+  postHref,
   type ClientPost,
 } from "./dom";
 import { initTuiAquariumLoader } from "./tui-aquarium-loader";
@@ -29,12 +30,12 @@ export function initTuiShell(): void {
   ];
   const NAV_WINDOWS = [
     { key: "dashboard", label: "0::home", href: "/" },
-    { key: "archive", label: "2::archive", href: "/archive/1" },
-    { key: "tags", label: "3::tags", href: "/tags" },
-    { key: "gallery", label: "4::gallery", href: "/gallery" },
-    { key: "links", label: "5::links", href: "/links" },
-    { key: "about", label: "6::about", href: "/about" },
-    { key: "subscribe", label: "7::sub", href: "/subscribe" },
+    { key: "archive", label: "2::archive", href: "/archive/1/" },
+    { key: "tags", label: "3::tags", href: "/tags/" },
+    { key: "gallery", label: "4::gallery", href: "/gallery/" },
+    { key: "links", label: "5::links", href: "/links/" },
+    { key: "about", label: "6::about", href: "/about/" },
+    { key: "subscribe", label: "7::sub", href: "/subscribe/" },
   ];
   const COMMANDS = [
     { cmd: "colo tokyonight", desc: "Tokyo Night (暗)" },
@@ -235,18 +236,18 @@ export function initTuiShell(): void {
       ) {
         history.back();
       } else {
-        location.href = "/archive/1";
+        location.href = "/archive/1/";
       }
     } else if (
       activeWin === "tags" &&
       !document.getElementById("tuiTagsSplit")
     ) {
-      location.href = "/tags";
+      location.href = "/tags/";
     } else if (
       activeWin === "archive" &&
       /^\/archive\/\d{4}\//.test(location.pathname)
     ) {
-      location.href = "/archive/1";
+      location.href = "/archive/1/";
     } else if (activeWin !== "dashboard") {
       location.href = "/";
     }
@@ -342,7 +343,7 @@ export function initTuiShell(): void {
       cls: p.tags?.[0] === "ERROR" ? "err" : "note",
       label: p.title,
       sub: `${String(p.date || "").slice(0, 10)} · ${(p.tags || []).slice(0, 2).join(", ")}`,
-      href: `/${p.slug}`,
+      href: postHref(p.slug),
     }));
     const all = [...winItems, ...postItems];
     if (!q) return all.slice(0, 30);
@@ -489,13 +490,13 @@ export function initTuiShell(): void {
       setEcho("diving into deep sea...", "ok");
       window.dispatchEvent(new CustomEvent("augists:open-screensaver"));
     } else if (cmd === "home" || cmd === "dashboard") location.href = "/";
-    else if (cmd === "archive") location.href = "/archive/1";
-    else if (cmd === "tags") location.href = "/tags";
-    else if (cmd === "gallery") location.href = "/gallery";
-    else if (cmd === "links") location.href = "/links";
-    else if (cmd === "about") location.href = "/about";
+    else if (cmd === "archive") location.href = "/archive/1/";
+    else if (cmd === "tags") location.href = "/tags/";
+    else if (cmd === "gallery") location.href = "/gallery/";
+    else if (cmd === "links") location.href = "/links/";
+    else if (cmd === "about") location.href = "/about/";
     else if (cmd === "sub" || cmd === "subscribe" || cmd === "rss")
-      location.href = "/subscribe";
+      location.href = "/subscribe/";
     else if (cmd === "toc" || cmd === "outline") toggleToc();
     else if (cmd === "comments") {
       const g = document.querySelector("[data-giscus-host]");
@@ -812,19 +813,19 @@ export function initTuiShell(): void {
 
     if (e.altKey && e.key >= "0" && e.key <= "7") {
       e.preventDefault();
-      let lastPost = "/archive/1";
+      let lastPost = "/archive/1/";
       try {
-        lastPost = sessionStorage.getItem("augists_last_post") || "/archive/1";
+        lastPost = sessionStorage.getItem("augists_last_post") || "/archive/1/";
       } catch {}
       const map: Record<string, string> = {
         "0": "/",
         "1": lastPost,
-        "2": "/archive/1",
-        "3": "/tags",
-        "4": "/gallery",
-        "5": "/links",
-        "6": "/about",
-        "7": "/subscribe",
+        "2": "/archive/1/",
+        "3": "/tags/",
+        "4": "/gallery/",
+        "5": "/links/",
+        "6": "/about/",
+        "7": "/subscribe/",
       };
       if (map[e.key]) location.href = map[e.key];
       return;

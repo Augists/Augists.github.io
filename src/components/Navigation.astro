@@ -8,10 +8,11 @@ const pathname = Astro.url.pathname;
 <nav aria-label="主导航" class="flex flex-wrap items-center gap-1 sm:gap-1.5">
   {
     navLinks.map((link) => {
-      const isArchive = link.href === "/archive/1";
+      const isArchive = link.href === "/archive/1/";
+      const normPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
       const active = isArchive
-        ? pathname.startsWith("/archive")
-        : pathname === link.href || pathname.startsWith(`${link.href}/`);
+        ? normPath.startsWith("/archive/")
+        : normPath === link.href || normPath.startsWith(link.href);
       return (
         <a
           href={link.href}

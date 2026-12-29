@@ -31,8 +31,13 @@ export function tagToSlug(tag: string): string {
     .replace(/^-|-$/g, "");
 }
 
+export function postHref(slug: string): string {
+  const clean = String(slug).replace(/^\/+|\/+$/g, "");
+  return `/${clean}/`;
+}
+
 export function tagHref(tag: string, page = 1): string {
-  return `/tags/${tagToSlug(tag)}/${page}`;
+  return `/tags/${tagToSlug(tag)}/${page}/`;
 }
 
 export function getTagCls(tag: string): string {
@@ -80,6 +85,10 @@ export function ensureMapleFonts(): void {
     for (const href of MAPLE_FONT_URLS) {
       const link = document.createElement("link");
       link.rel = "stylesheet";
+      link.media = "print";
+      link.onload = () => {
+        link.media = "all";
+      };
       link.href = href;
       link.setAttribute("data-maple-font", "1");
       document.head.appendChild(link);

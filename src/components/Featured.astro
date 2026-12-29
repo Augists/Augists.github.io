@@ -5,6 +5,8 @@ import {
   calculateReadTime,
   formatIsoDate,
   getSortedPosts,
+  postHref,
+  sanitizeDescription,
 } from "../utils/posts";
 
 const blogs = await getSortedPosts();
@@ -42,14 +44,11 @@ const recentBlogs = blogsWithReadTime
       coverBlogs.map((blog, idx) => (
         <FeatureCard
           title={blog.data.title}
-          description={blog.data.description}
+          description={sanitizeDescription(blog.data.description)}
           date={formatIsoDate(blog.data.date)}
-          kicker={
-            idx === 0
-              ? `COVER STORY · ${formatIsoDate(blog.data.date)}`
-              : `FEATURED NOTE · ${formatIsoDate(blog.data.date)}`
-          }
-          url={`/${blog.slug}`}
+          isoDate={blog.data.date.toISOString()}
+          kicker={idx === 0 ? "COVER STORY" : "FEATURED NOTE"}
+          url={postHref(blog.slug)}
           tags={blog.data.tags}
           readTime={blog.data.readTime}
         />
@@ -62,7 +61,7 @@ const recentBlogs = blogsWithReadTime
   <div class="mb-5 flex items-baseline justify-between gap-4">
     <h2 class="editorial-h2">INDEX / 近期目录</h2>
     <a
-      href="/archive/1"
+      href="/archive/1/"
       class="editorial-kicker hover:opacity-75 transition-opacity"
     >
       ALL ISSUES ({blogs.length}) →
@@ -77,7 +76,8 @@ const recentBlogs = blogsWithReadTime
             index={index + 1}
             title={blog.data.title}
             date={formatIsoDate(blog.data.date)}
-            url={`/${blog.slug}`}
+            isoDate={blog.data.date.toISOString()}
+            url={postHref(blog.slug)}
             tags={blog.data.tags}
             readTime={blog.data.readTime}
           />

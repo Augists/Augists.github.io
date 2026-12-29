@@ -1,4 +1,6 @@
 ---
+import { archiveHref } from "../utils/posts";
+
 interface Props {
   years: Array<string | number>;
   activeYear?: string;
@@ -8,7 +10,7 @@ const { years, activeYear = "" } = Astro.props;
 
 <div class="flex flex-wrap items-center gap-2">
   <a
-    href="/archive/1"
+    href={archiveHref(1)}
     class:list={["editorial-pill", !activeYear && "is-active"]}
   >
     ALL
@@ -19,7 +21,7 @@ const { years, activeYear = "" } = Astro.props;
       const isActive = activeYear === str;
       return (
         <a
-          href={`/archive/${str}/1`}
+          href={archiveHref(1, str)}
           class:list={["editorial-pill", isActive && "is-active"]}
         >
           {str}

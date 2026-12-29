@@ -8,9 +8,13 @@ const action =
 
 <BaseLayout
   title="订阅"
-  description="订阅更新或使用 RSS 跟进最新文章"
+  description="通过邮件列表、RSS 2.0 或 Atom 订阅源跟进 Augists 博客的最新技术文章与随想更新。"
   author={siteConfig.author}
-  url={`${siteConfig.url}/subscribe`}
+  url={`${siteConfig.url}/subscribe/`}
+  breadcrumbs={[
+    { name: "首页", url: "/" },
+    { name: "订阅", url: "/subscribe/" },
+  ]}
 >
   <header class="editorial-rule border-b-[1.5px] pb-7 mb-10">
     <div class="editorial-kicker mb-2">NEWSLETTER &amp; SYNDICATION</div>

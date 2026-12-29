@@ -1,0 +1,22 @@
+---
+import { siteConfig } from "../../config/site";
+
+const targetPath = "/archive/1/";
+const canonical = `${siteConfig.url}${targetPath}`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>文章归档 | {siteConfig.title}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0;url=${targetPath}`} />
+  </head>
+  <body>
+    <p>
+      正在跳转到 <a href={targetPath}>文章归档</a>…
+    </p>
+  </body>
+</html>

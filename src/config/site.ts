@@ -1,10 +1,24 @@
 export const siteConfig = {
   title: "Augists",
+  homeTitle: "Augists — 网络验证、开发与随想博客",
   subtitle: "一个网络人的个人博客，记录开发、随想与生活",
   description:
-    "记录开发、随想与生活的个人博客。Less is more，写给自己，也分享给偶然路过的你。",
+    "Augists 的个人博客，专注网络验证、决策图优化、Linux 终端工作流、编程笔记与扫街摄影。Less is more，写给自己，也分享给偶然路过的你。",
   author: "Augists",
+  authorBio:
+    "XJTU ANTS NetVerify Lab 研究生，专注网络验证与决策图底层编码优化，热爱 Linux、开源社区与街头摄影。",
   url: "https://augists.top",
+  ogImage: "/images/og-default.png",
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  avatar: "/images/avatar.png",
+  sameAs: [
+    "https://github.com/Augists",
+    "https://space.bilibili.com/484868244",
+    "https://t.me/Augists",
+    "https://github.com/XJTU-NetVerify",
+    "https://github.com/NAOSI-DLUT",
+  ],
   uiRollout: {
     desktopTuiProbability: 0.9,
     mobileTuiProbability: 0.1,
@@ -29,18 +43,18 @@ export const siteConfig = {
     },
   },
   nav: [
-    { label: "归档", href: "/archive/1" },
-    { label: "标签", href: "/tags" },
-    { label: "友链", href: "/links" },
-    { label: "画廊", href: "/gallery" },
-    { label: "关于", href: "/about" },
+    { label: "归档", href: "/archive/1/" },
+    { label: "标签", href: "/tags/" },
+    { label: "友链", href: "/links/" },
+    { label: "画廊", href: "/gallery/" },
+    { label: "关于", href: "/about/" },
   ],
   socials: [
     { label: "GitHub", href: "https://github.com/Augists" },
     { label: "Bilibili", href: "https://space.bilibili.com/484868244" },
     { label: "Telegram", href: "https://t.me/Augists" },
     { label: "E-Mail", href: "mailto:awzyc2010@163.com" },
-    { label: "Subscribe", href: "/subscribe" },
+    { label: "Subscribe", href: "/subscribe/" },
     { label: "RSS", href: "/rss.xml" },
   ],
 };

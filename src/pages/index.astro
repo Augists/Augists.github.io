@@ -8,10 +8,11 @@ import { siteConfig } from "../config/site";
 ---
 
 <BaseLayout
-  title={siteConfig.title}
+  title={siteConfig.homeTitle}
   description={siteConfig.description}
   author={siteConfig.author}
-  url={siteConfig.url}
+  url={`${siteConfig.url}/`}
+  pageType="home"
 >
   <div data-classic-only>
     <Introduction />

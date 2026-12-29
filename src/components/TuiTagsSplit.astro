@@ -1,5 +1,10 @@
 ---
-import { getSortedPosts, tagHref, toPostSummary } from "../utils/posts";
+import {
+  getSortedPosts,
+  postHref,
+  tagHref,
+  toPostSummary,
+} from "../utils/posts";
 
 const blogs = await getSortedPosts();
 const byTag: Record<string, ReturnType<typeof toPostSummary>[]> = {};
@@ -23,8 +28,8 @@ const firstTag = sortedTags[0];
 <div class="tui-tags-split" id="tuiTagsSplit" data-tui-only>
   <section class="tui-pane focused" id="tuiTagsLeft">
     <div class="pane-legend-top">
-      <span class="pane-title"><span class="pane-num">[3::tags]</span><span class="nf">&#xf02c;</span>taxonomy ({sortedTags.length})</span>
-      <span class="pane-meta">j/k select</span>
+      <h1 class="pane-title"><span class="pane-num">[3::tags]</span><span class="nf">&#xf02c;</span>taxonomy ({sortedTags.length})</h1>
+      <span class="pane-meta" data-nosnippet>j/k select</span>
     </div>
     <div class="tui-tag-list-col" id="tuiTagsCol">
       {
@@ -43,11 +48,11 @@ const firstTag = sortedTags[0];
         ))
       }
     </div>
-    <div class="pane-legend-bottom">l =&gt; posts pane</div>
+    <div class="pane-legend-bottom" data-nosnippet>l =&gt; posts pane</div>
   </section>
 
   <section class="tui-pane" id="tuiTagsRight">
-    <div class="pane-legend-top">
+    <div class="pane-legend-top" data-nosnippet>
       <span class="pane-title" id="tuiTagsPreviewTitle">
         {firstTag ? (
           <>
@@ -60,7 +65,7 @@ const firstTag = sortedTags[0];
       <span class="pane-meta">
         <a
           id="tuiTagsDirectLink"
-          href={firstTag ? tagHref(firstTag[0]) : "/tags"}
+          href={firstTag ? tagHref(firstTag[0]) : "/tags/"}
           style="color:var(--t-cyan)"
         >
           [open tag page --&gt;]
@@ -71,9 +76,9 @@ const firstTag = sortedTags[0];
       {
         firstTag &&
           firstTag[1].map((p) => (
-            <a class="tui-post-row" href={`/${p.slug}`}>
-              <span class="tui-row-ptr">--&gt;</span>
-              <span class="tui-row-date">{p.date}</span>
+            <a class="tui-post-row" href={postHref(p.slug)}>
+              <span class="tui-row-ptr" aria-hidden="true">--&gt;</span>
+              <time class="tui-row-date" datetime={p.isoDate}>{p.date}</time>
               <div class="tui-row-main">
                 <span class="tui-row-title">{p.title}</span>
                 {p.description && <div class="tui-row-excerpt">{p.description}</div>}
@@ -82,7 +87,7 @@ const firstTag = sortedTags[0];
           ))
       }
     </div>
-    <div class="pane-legend-bottom">h =&gt; tags · Enter ==&gt; [Z]</div>
+    <div class="pane-legend-bottom" data-nosnippet>h =&gt; tags · Enter ==&gt; [Z]</div>
   </section>
 </div>
 

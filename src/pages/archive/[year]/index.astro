@@ -1,0 +1,30 @@
+---
+import { siteConfig } from "../../../config/site";
+import { getSortedPosts } from "../../../utils/posts";
+
+export async function getStaticPaths() {
+  const blogs = await getSortedPosts();
+  const years = [...new Set(blogs.map((blog) => blog.data.date.getFullYear()))];
+  return years.map((year) => ({ params: { year: String(year) } }));
+}
+
+const { year } = Astro.params as { year: string };
+const targetPath = `/archive/${year}/1/`;
+const canonical = `${siteConfig.url}${targetPath}`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{year} 年文章归档 | {siteConfig.title}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0;url=${targetPath}`} />
+  </head>
+  <body>
+    <p>
+      正在跳转到 <a href={targetPath}>{year} 年文章归档</a>…
+    </p>
+  </body>
+</html>

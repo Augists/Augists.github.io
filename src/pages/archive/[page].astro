@@ -24,13 +24,33 @@ interface Props {
 }
 
 const { page, years } = Astro.props;
+const newestYear = years[0];
+const oldestYear = years[years.length - 1];
+const yearSpan =
+  oldestYear && newestYear ? `${oldestYear}–${newestYear}` : "";
+const pageTitle =
+  page.currentPage > 1
+    ? `文章归档（第 ${page.currentPage} 页）`
+    : "文章归档";
+const pageDescription =
+  page.lastPage > 1
+    ? `按时间线浏览 Augists 博客的全部 ${page.total} 篇文章（${yearSpan}，第 ${page.currentPage}/${page.lastPage} 页），涵盖网络验证、Linux、编程笔记与生活随想。`
+    : `按时间线浏览 Augists 博客的全部 ${page.total} 篇文章（${yearSpan}），涵盖网络验证、Linux、编程笔记与生活随想。`;
 ---
 
 <BaseLayout
-  title="归档"
-  description={siteConfig.description}
+  title={pageTitle}
+  description={pageDescription}
   author={siteConfig.author}
-  url={`${siteConfig.url}/archive/${page.currentPage}`}
+  url={`${siteConfig.url}/archive/${page.currentPage}/`}
+  pageType="collection"
+  noindex={page.currentPage > 1}
+  prevUrl={page.url.prev}
+  nextUrl={page.url.next}
+  breadcrumbs={[
+    { name: "首页", url: "/" },
+    { name: "归档", url: "/archive/1/" },
+  ]}
 >
   <ArchiveDynamic
     years={years}

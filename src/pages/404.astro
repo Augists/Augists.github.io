@@ -4,11 +4,12 @@ import { siteConfig } from "../config/site";
 ---
 
 <BaseLayout
-  title="404"
-  description={siteConfig.description}
+  title="页面未找到 (404)"
+  description="请求的页面不存在或链接已变更，请返回 Augists 博客首页或浏览文章归档。"
   author={siteConfig.author}
-  url={`${siteConfig.url}/404`}
+  url={`${siteConfig.url}/404/`}
   noindex={true}
+  nofollow={true}
 >
   <section class="py-16 sm:py-24" data-classic-only>
     <div class="editorial-kicker mb-3">ERROR · PAGE NOT FOUND</div>
@@ -22,7 +23,7 @@ import { siteConfig } from "../config/site";
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href="/" class="btn-cobalt">返回首页 →</a>
-      <a href="/archive/1" class="btn-outline">浏览归档</a>
+      <a href="/archive/1/" class="btn-outline">浏览归档</a>
     </div>
   </section>
 
@@ -43,7 +44,7 @@ $ echo $? ==&gt; 404</code></pre>
     </p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;">
       <a href="/" class="tui-mini-btn" style="border-color:var(--t-blue);color:var(--t-blue);">&lt;-- 0::home</a>
-      <a href="/archive/1" class="tui-mini-btn">2::archive --&gt;</a>
+      <a href="/archive/1/" class="tui-mini-btn">2::archive --&gt;</a>
     </div>
     <div class="pane-legend-bottom">ENOENT :: press q or Ctrl+K</div>
   </section>

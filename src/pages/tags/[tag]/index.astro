@@ -1,0 +1,38 @@
+---
+import { siteConfig } from "../../../config/site";
+import { getSortedPosts, tagToSlug } from "../../../utils/posts";
+
+export async function getStaticPaths() {
+  const blogs = await getSortedPosts();
+  const tags = [...new Set(blogs.flatMap((blog) => blog.data.tags))];
+  return tags.map((tagName) => ({
+    params: { tag: tagToSlug(tagName) },
+    props: { tagName },
+  }));
+}
+
+interface Props {
+  tagName: string;
+}
+
+const { tag } = Astro.params as { tag: string };
+const { tagName } = Astro.props;
+const targetPath = `/tags/${tag}/1/`;
+const canonical = `${siteConfig.url}${targetPath}`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>#{tagName || tag} 标签文章 | {siteConfig.title}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0;url=${targetPath}`} />
+  </head>
+  <body>
+    <p>
+      正在跳转到 <a href={targetPath}>#{tagName || tag} 标签文章</a>…
+    </p>
+  </body>
+</html>

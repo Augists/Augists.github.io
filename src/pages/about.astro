@@ -14,9 +14,14 @@ const profileLinks = [
 
 <BaseLayout
   title="关于"
-  description={siteConfig.description}
+  description="关于 Augists — XJTU ANTS NetVerify Lab 网络验证方向研究生，专注决策图底层编码优化，前 SSDUT NAOSI 会长，扫街摄影与民乐爱好者。"
   author={siteConfig.author}
-  url={`${siteConfig.url}/about`}
+  url={`${siteConfig.url}/about/`}
+  pageType="profile"
+  breadcrumbs={[
+    { name: "首页", url: "/" },
+    { name: "关于", url: "/about/" },
+  ]}
 >
   <header class="editorial-rule border-b-[1.5px] pb-9 mb-10">
     <div class="editorial-kicker mb-2">PROFILE &amp; BIOGRAPHY</div>

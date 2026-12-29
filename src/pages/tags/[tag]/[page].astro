@@ -5,7 +5,12 @@ import PostCard from "../../../components/PostCard.astro";
 import Pagination from "../../../components/Pagination.astro";
 import type { BlogType } from "../../../content.config";
 import { siteConfig } from "../../../config/site";
-import { formatIsoDate, getSortedPosts, tagToSlug } from "../../../utils/posts";
+import {
+  formatIsoDate,
+  getSortedPosts,
+  postHref,
+  tagToSlug,
+} from "../../../utils/posts";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   const blogs = await getSortedPosts();
@@ -33,17 +38,34 @@ const { page, tagName } = Astro.props;
 const { tag } = Astro.params as { tag: string };
 const displayTag = tagName || tag;
 const startIndex = (page.currentPage - 1) * (page.size ?? 15);
+const pageTitle =
+  page.currentPage > 1
+    ? `#${displayTag} 标签文章（第 ${page.currentPage} 页）`
+    : `#${displayTag} 标签文章`;
+const pageDescription =
+  page.lastPage > 1
+    ? `浏览 Augists 博客中关于 ${displayTag} 的全部 ${page.total} 篇文章（第 ${page.currentPage}/${page.lastPage} 页），按发布时间倒序排列。`
+    : `浏览 Augists 博客中关于 ${displayTag} 的全部 ${page.total} 篇文章，按发布时间倒序排列。`;
 ---
 
 <BaseLayout
-  title={`标签 | ${displayTag}`}
-  description={`与 ${displayTag} 相关的文章`}
+  title={pageTitle}
+  description={pageDescription}
   author={siteConfig.author}
-  url={`${siteConfig.url}/tags/${tag}/${page.currentPage}`}
+  url={`${siteConfig.url}/tags/${tag}/${page.currentPage}/`}
+  pageType="collection"
+  noindex={page.currentPage > 1}
+  prevUrl={page.url.prev}
+  nextUrl={page.url.next}
+  breadcrumbs={[
+    { name: "首页", url: "/" },
+    { name: "标签", url: "/tags/" },
+    { name: displayTag, url: `/tags/${tag}/1/` },
+  ]}
 >
   <header class="editorial-rule border-b-[1.5px] pb-7 mb-8">
     <a
-      href="/tags"
+      href="/tags/"
       class="editorial-kicker inline-flex items-center gap-1.5 mb-4 hover:opacity-75 transition-opacity"
     >
       ← ALL TOPICS
@@ -66,7 +88,8 @@ const startIndex = (page.currentPage - 1) * (page.size ?? 15);
             index={startIndex + idx + 1}
             title={blog.data.title}
             date={formatIsoDate(blog.data.date)}
-            url={`/${blog.slug}`}
+            isoDate={blog.data.date.toISOString()}
+            url={postHref(blog.slug)}
             tags={blog.data.tags}
           />
         </li>

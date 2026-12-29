@@ -6,7 +6,14 @@ import Title from "../components/Title.astro";
 import { siteConfig } from "../config/site";
 import Comments from "../components/Comments.astro";
 import type { BlogType } from "../content.config";
-import { formatIsoDate, tagHref } from "../utils/posts";
+import {
+  formatIsoDate,
+  postHref,
+  sanitizeDescription,
+  tagHref,
+  toCanonicalUrl,
+  type RelatedPost,
+} from "../utils/posts";
 
 interface Heading {
   depth: number;
@@ -22,47 +29,76 @@ interface AdjacentPost {
 
 interface Props {
   frontmatter: BlogType["data"];
+  metaDescription?: string;
   readTime?: number;
+  wordCount?: number;
   hasMath?: boolean;
   slug: string;
   headings?: Heading[];
   prevPost?: AdjacentPost | null;
   nextPost?: AdjacentPost | null;
+  relatedPosts?: RelatedPost[];
 }
 
 const {
   frontmatter,
+  metaDescription,
   readTime,
+  wordCount,
   hasMath = false,
   slug,
   headings = [],
   prevPost = null,
   nextPost = null,
+  relatedPosts = [],
 } = Astro.props;
 
 const author = frontmatter.author || siteConfig.author;
-const canonicalUrl = new URL(slug, siteConfig.url).toString();
+const canonicalUrl = toCanonicalUrl(postHref(slug), siteConfig.url);
 const tocItems: Heading[] = headings.filter(
   (h) => h.depth >= 2 && h.depth <= 3,
 );
 const tags: string[] = Array.isArray(frontmatter.tags) ? frontmatter.tags : [];
 const dateFormatted = formatIsoDate(frontmatter.date);
+const dateIso = frontmatter.date.toISOString();
+const updatedFormatted = frontmatter.updated
+  ? formatIsoDate(frontmatter.updated)
+  : null;
+const updatedIso = frontmatter.updated?.toISOString();
+const cleanAbstract = sanitizeDescription(frontmatter.description);
+const seoDescription = metaDescription || cleanAbstract || frontmatter.title;
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  ...(tags[0]
+    ? [{ name: tags[0], url: tagHref(tags[0]) }]
+    : [{ name: "归档", url: "/archive/1/" }]),
+  { name: frontmatter.title, url: postHref(slug) },
+];
 ---
 
 <BaseLayout
   title={frontmatter.title}
-  description={frontmatter.description}
+  headline={frontmatter.title}
+  description={seoDescription}
   author={author}
   url={canonicalUrl}
   pubDate={frontmatter.date}
+  updatedDate={frontmatter.updated}
   isArticle={true}
+  pageType="article"
+  image={frontmatter.image}
+  imageAlt={frontmatter.title}
   tags={tags}
+  wordCount={wordCount}
+  readTime={readTime}
+  breadcrumbs={breadcrumbs}
 >
   {hasMath && <link slot="head" rel="stylesheet" href={katexCssUrl} />}
   <ProgressBar />
 
   <article data-article-slug={slug}>
-    <div class="tui-art-toolbar" data-tui-only>
+    <div class="tui-art-toolbar" data-tui-only data-nosnippet>
       <span class="tui-art-path">
         <a href="/">~/posts</a>
         <span class="op">::</span>
@@ -84,14 +120,26 @@ const dateFormatted = formatIsoDate(frontmatter.date);
 
     <header class="editorial-rule border-b-[1.5px] pb-8 mb-10">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <a
-          href="/archive/1"
-          class="editorial-kicker inline-flex items-center gap-1.5 hover:opacity-75 transition-opacity"
-        >
-          ← BACK TO ARCHIVE
-        </a>
+        <nav aria-label="面包屑导航" class="flex flex-wrap items-center gap-1.5 editorial-kicker">
+          <a href="/" class="hover:opacity-75 transition-opacity">HOME</a>
+          <span aria-hidden="true" class="opacity-45">/</span>
+          <a href="/archive/1/" class="hover:opacity-75 transition-opacity">ARCHIVE</a>
+          {tags[0] && (
+            <>
+              <span aria-hidden="true" class="opacity-45">/</span>
+              <a href={tagHref(tags[0])} class="hover:opacity-75 transition-opacity">
+                #{tags[0]}
+              </a>
+            </>
+          )}
+        </nav>
         <div class="flex flex-wrap items-center gap-2 font-mono text-[0.72rem] text-muted">
-          <span>{dateFormatted}</span>
+          <time datetime={dateIso}>{dateFormatted}</time>
+          {updatedFormatted && updatedIso && updatedFormatted !== dateFormatted && (
+            <span>
+              · UPDATED <time datetime={updatedIso}>{updatedFormatted}</time>
+            </span>
+          )}
           {readTime && <span>· {readTime} MIN READ</span>}
           {
             tags.slice(0, 3).map((tag) => (
@@ -113,10 +161,10 @@ const dateFormatted = formatIsoDate(frontmatter.date);
       </h1>
 
       {
-        frontmatter.description && (
+        cleanAbstract && (
           <div class="mt-6 border border-line-soft border-l-4 border-l-accent bg-surface px-5 py-4 text-[0.97rem] leading-[1.8] text-foreground-soft">
             <span class="editorial-kicker mr-2.5 align-baseline">ABSTRACT</span>
-            <span>{frontmatter.description}</span>
+            <span>{cleanAbstract}</span>
           </div>
         )
       }
@@ -208,7 +256,7 @@ const dateFormatted = formatIsoDate(frontmatter.date);
             >
               {prevPost ? (
                 <a
-                  href={`/${prevPost.slug}`}
+                  href={postHref(prevPost.slug)}
                   data-article-prev
                   class="cover-card group flex flex-col justify-between gap-2 p-5"
                 >
@@ -216,9 +264,12 @@ const dateFormatted = formatIsoDate(frontmatter.date);
                   <span class="font-display text-base font-bold text-foreground transition-colors group-hover:text-accent">
                     {prevPost.title}
                   </span>
-                  <span class="font-mono text-[0.72rem] text-muted">
+                  <time
+                    datetime={prevPost.date.toISOString()}
+                    class="font-mono text-[0.72rem] text-muted"
+                  >
                     {formatIsoDate(prevPost.date)}
-                  </span>
+                  </time>
                 </a>
               ) : (
                 <div class="hidden sm:block" />
@@ -226,7 +277,7 @@ const dateFormatted = formatIsoDate(frontmatter.date);
 
               {nextPost ? (
                 <a
-                  href={`/${nextPost.slug}`}
+                  href={postHref(nextPost.slug)}
                   data-article-next
                   class="cover-card group flex flex-col justify-between gap-2 p-5 sm:text-right"
                 >
@@ -234,14 +285,67 @@ const dateFormatted = formatIsoDate(frontmatter.date);
                   <span class="font-display text-base font-bold text-foreground transition-colors group-hover:text-accent">
                     {nextPost.title}
                   </span>
-                  <span class="font-mono text-[0.72rem] text-muted">
+                  <time
+                    datetime={nextPost.date.toISOString()}
+                    class="font-mono text-[0.72rem] text-muted"
+                  >
                     {formatIsoDate(nextPost.date)}
-                  </span>
+                  </time>
                 </a>
               ) : (
                 <div class="hidden sm:block" />
               )}
             </nav>
+          )
+        }
+
+        {
+          relatedPosts.length > 0 && (
+            <aside
+              aria-label="相关文章"
+              class="editorial-rule-soft mt-12 border-t pt-8"
+            >
+              <div class="mb-5 flex items-baseline justify-between gap-4">
+                <h2 class="editorial-h2">RELATED / 相关文章</h2>
+                <span class="font-mono text-xs text-muted">
+                  FURTHER READING
+                </span>
+              </div>
+              <ul class="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
+                {relatedPosts.map((item) => (
+                  <li>
+                    <a
+                      href={postHref(item.slug)}
+                      class="cover-card group flex h-full flex-col justify-between gap-3 p-5"
+                    >
+                      <div>
+                        <div class="flex items-center justify-between gap-2 font-mono text-[0.7rem] text-muted">
+                          <time datetime={item.isoDate}>{item.date}</time>
+                          <span>{item.readTime} MIN</span>
+                        </div>
+                        <h3 class="mt-2 font-display text-[0.98rem] font-bold leading-snug text-foreground transition-colors group-hover:text-accent">
+                          {item.title}
+                        </h3>
+                        {item.description && (
+                          <p class="mt-2 line-clamp-2 text-[0.82rem] leading-relaxed text-muted">
+                            {item.description}
+                          </p>
+                        )}
+                      </div>
+                      {item.tags.length > 0 && (
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                          {item.tags.slice(0, 3).map((t) => (
+                            <span class="border border-line-soft bg-background px-1.5 py-0.5 font-mono text-[0.66rem] text-muted">
+                              #{t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
           )
         }
 

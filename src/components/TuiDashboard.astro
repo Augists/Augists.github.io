@@ -1,5 +1,5 @@
 ---
-import { getSortedPosts, toPostSummary } from "../utils/posts";
+import { getSortedPosts, postHref, toPostSummary } from "../utils/posts";
 
 const blogs = await getSortedPosts();
 const allPosts = blogs.map(toPostSummary);
@@ -45,7 +45,7 @@ const getTagCls = (t: string) => {
 
 <div data-tui-only id="tuiDashboardRoot" data-total-posts={allPosts.length}>
   <!-- Shell Prompt Filter Strip -->
-  <section class="tui-prompt-strip">
+  <section class="tui-prompt-strip" data-nosnippet>
     <div class="tui-prompt-inner">
       <label class="prompt-input-wrap">
         <span class="prompt-ps1">
@@ -81,25 +81,25 @@ const getTagCls = (t: string) => {
     <div class="tui-dash-col">
       <!-- Pane 1: whoami -->
       <section class="tui-pane" data-dash-pane="1">
-        <div class="pane-legend-top">
+        <div class="pane-legend-top" data-nosnippet>
           <span class="pane-title"><span class="pane-num">[1]</span><span class="nf">&#xf17c;</span>whoami :: sysinfo</span>
           <span class="pane-meta">host =&gt; xjtu</span>
         </div>
         <div class="whoami-head">
-          <span class="whoami-name">Augists</span>
-          <span class="online-dot">ONLINE</span>
+          <h1 class="whoami-name">Augists</h1>
+          <span class="online-dot" data-nosnippet>ONLINE</span>
         </div>
         <p class="whoami-bio">
           // 一个网络人的个人博客 —— 专注网络验证、决策图优化、Linux 终端工作流与扫街胶片。Less is more.
         </p>
-        <div class="sys-kv">
+        <div class="sys-kv" data-nosnippet>
           <span class="sys-k">lab</span><span class="sys-op">=&gt;</span><span class="sys-v">XJTU ANTS NetVerify Lab</span>
           <span class="sys-k">font</span><span class="sys-op">=&gt;</span><span class="sys-v">Maple Mono Normal NF CN</span>
           <span class="sys-k">posts</span><span class="sys-op">=&gt;</span><span class="sys-v">{allPosts.length} articles ({oldestYear}..{newestYear})</span>
           <span class="sys-k">scheme</span><span class="sys-op">=&gt;</span><span class="sys-v" id="tuiSysThemeVal">tokyonight</span>
         </div>
 
-        <div class="liga-box">
+        <div class="liga-box" data-nosnippet>
           <div class="liga-box-head">
             <span>MAPLE LIGATURES (calt + ss03)</span>
             <button type="button" class="liga-toggle" id="tuiPaneLigaBtn">[L: ON]</button>
@@ -114,17 +114,17 @@ const getTagCls = (t: string) => {
         </div>
 
         <div class="whoami-links" id="tuiPane1Btns">
-          <a class="tui-mini-btn" href="/about"><span class="nf">&#xf007;</span>about</a>
-          <a class="tui-mini-btn" href="/gallery"><span class="nf">&#xf030;</span>gallery</a>
-          <a class="tui-mini-btn" href="/links"><span class="nf">&#xf0c1;</span>links</a>
-          <a class="tui-mini-btn" href="/subscribe"><span class="nf">&#xf09e;</span>RSS</a>
+          <a class="tui-mini-btn" href="/about/"><span class="nf">&#xf007;</span>about</a>
+          <a class="tui-mini-btn" href="/gallery/"><span class="nf">&#xf030;</span>gallery</a>
+          <a class="tui-mini-btn" href="/links/"><span class="nf">&#xf0c1;</span>links</a>
+          <a class="tui-mini-btn" href="/subscribe/"><span class="nf">&#xf09e;</span>RSS</a>
           <button type="button" class="tui-mini-btn" id="tuiDashColoBtn"><span class="nf">&#xf03d8;</span>:colo</button>
         </div>
-        <div class="pane-legend-bottom">pane 1 :: h/l 切栏 · j/k 选按钮</div>
+        <div class="pane-legend-bottom" data-nosnippet>pane 1 :: h/l 切栏 · j/k 选按钮</div>
       </section>
 
       <!-- Pane 4: tags & yearly stats -->
-      <section class="tui-pane" data-dash-pane="4">
+      <section class="tui-pane" data-dash-pane="4" data-nosnippet>
         <div class="pane-legend-top">
           <span class="pane-title"><span class="pane-num">[4]</span><span class="nf">&#xf02b;</span>tags &amp; stats</span>
           <span class="pane-meta">j/k + Enter =&gt; filter</span>
@@ -169,17 +169,19 @@ const getTagCls = (t: string) => {
     <div class="tui-dash-col">
       <!-- Pane 2: featured -->
       <section class="tui-pane" data-dash-pane="2">
-        <div class="pane-legend-top">
+        <div class="pane-legend-top" data-nosnippet>
           <span class="pane-title"><span class="pane-num">[2]</span><span class="nf">&#xf005;</span>featured.md</span>
           <span class="pane-meta">pinned :: {coverPosts.length} items</span>
         </div>
         <div class="tui-featured-grid" id="tuiDashFeatured">
           {
             coverPosts.map((p, idx) => (
-              <a class="tui-feat-card" href={`/${p.slug}`} data-feat-idx={idx}>
+              <a class="tui-feat-card" href={postHref(p.slug)} data-feat-idx={idx}>
                 <div class="tui-feat-top">
                   <span class="mtag warn">{p.tags[0] ? `[${p.tags[0]}]` : "[PINNED]"}</span>
-                  <span>{p.date} :: {p.readTime} min</span>
+                  <span>
+                    <time datetime={p.isoDate}>{p.date}</time> :: {p.readTime} min
+                  </span>
                 </div>
                 <div class="tui-feat-title">{p.title}</div>
                 {p.description && <div class="tui-feat-desc">{p.description}</div>}
@@ -187,12 +189,12 @@ const getTagCls = (t: string) => {
             ))
           }
         </div>
-        <div class="pane-legend-bottom">2 =&gt; focus · Enter =&gt; open</div>
+        <div class="pane-legend-bottom" data-nosnippet>2 =&gt; focus · Enter =&gt; open</div>
       </section>
 
       <!-- Pane 3: posts -->
       <section class="tui-pane focused" data-dash-pane="3">
-        <div class="pane-legend-top">
+        <div class="pane-legend-top" data-nosnippet>
           <span class="pane-title"><span class="pane-num">[3]</span><span class="nf">&#xf489;</span>posts</span>
           <span class="pane-meta" id="tuiDashPostsMeta">{allPosts.length} publications</span>
         </div>
@@ -201,11 +203,11 @@ const getTagCls = (t: string) => {
             initialPosts.map((p, idx) => (
               <a
                 class:list={["tui-post-row", idx === 0 && "cursor"]}
-                href={`/${p.slug}`}
+                href={postHref(p.slug)}
                 data-post-idx={idx}
               >
-                <span class="tui-row-ptr">{idx === 0 ? "==>" : "  ·"}</span>
-                <span class="tui-row-date">{p.date}</span>
+                <span class="tui-row-ptr" aria-hidden="true">{idx === 0 ? "==>" : "  ·"}</span>
+                <time class="tui-row-date" datetime={p.isoDate}>{p.date}</time>
                 <div class="tui-row-main">
                   <span class="tui-row-title">{p.title}</span>
                   {p.description && <div class="tui-row-excerpt">{p.description}</div>}
@@ -220,10 +222,10 @@ const getTagCls = (t: string) => {
           }
         </div>
         <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--tui-muted);">
-          <span id="tuiDashListHint">默认展示最新 15 篇 · 搜索或选标签实时过滤全站</span>
-          <a href="/archive/1" style="color:var(--t-cyan);">ALL ARCHIVE ({allPosts.length}) --&gt;</a>
+          <span id="tuiDashListHint" data-nosnippet>默认展示最新 15 篇 · 搜索或选标签实时过滤全站</span>
+          <a href="/archive/1/" style="color:var(--t-cyan);">ALL ARCHIVE ({allPosts.length}) --&gt;</a>
         </div>
-        <div class="pane-legend-bottom" id="tuiDashFooterLegend">1/15 :: j/k move · Enter ==&gt; [Z]</div>
+        <div class="pane-legend-bottom" id="tuiDashFooterLegend" data-nosnippet>1/15 :: j/k move · Enter ==&gt; [Z]</div>
       </section>
     </div>
   </div>

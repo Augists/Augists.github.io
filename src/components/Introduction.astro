@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { siteConfig } from "../config/site";
+import { postHref } from "../utils/posts";
 
 const posts = (await getCollection("posts")).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -28,13 +29,13 @@ const latestPost = posts[0];
     <div class="flex flex-wrap items-center gap-3">
       {
         latestPost && (
-          <a href={`/${latestPost.slug}`} class="btn-cobalt">
+          <a href={postHref(latestPost.slug)} class="btn-cobalt">
             阅读最新文章 →
           </a>
         )
       }
-      <a href="/archive/1" class="btn-outline">浏览全部归档</a>
-      <a href="/about" class="editorial-pill">关于我 ↗</a>
+      <a href="/archive/1/" class="btn-outline">浏览全部归档</a>
+      <a href="/about/" class="editorial-pill">关于我 ↗</a>
     </div>
   </div>
 </section>

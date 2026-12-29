@@ -32,13 +32,30 @@ interface Props {
 
 const { page, years } = Astro.props;
 const { year } = Astro.params as { year: string };
+const pageTitle =
+  page.currentPage > 1
+    ? `${year} 年文章归档（第 ${page.currentPage} 页）`
+    : `${year} 年文章归档`;
+const pageDescription =
+  page.lastPage > 1
+    ? `浏览 Augists 在 ${year} 年发布的全部 ${page.total} 篇博客文章（第 ${page.currentPage}/${page.lastPage} 页）。`
+    : `浏览 Augists 在 ${year} 年发布的全部 ${page.total} 篇博客文章。`;
 ---
 
 <BaseLayout
-  title={`${year} 年归档`}
-  description={`${year} 年的全部文章`}
+  title={pageTitle}
+  description={pageDescription}
   author={siteConfig.author}
-  url={`${siteConfig.url}/archive/${year}/${page.currentPage}`}
+  url={`${siteConfig.url}/archive/${year}/${page.currentPage}/`}
+  pageType="collection"
+  noindex={page.currentPage > 1}
+  prevUrl={page.url.prev}
+  nextUrl={page.url.next}
+  breadcrumbs={[
+    { name: "首页", url: "/" },
+    { name: "归档", url: "/archive/1/" },
+    { name: `${year} 年`, url: `/archive/${year}/1/` },
+  ]}
 >
   <ArchiveDynamic
     years={years}

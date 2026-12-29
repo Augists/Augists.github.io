@@ -1,13 +1,26 @@
 ---
+import type { BreadcrumbItem } from "../components/Seo.astro";
+
 export interface Props {
   title?: string;
+  headline?: string;
   description?: string;
   author?: string;
   url?: string;
   pubDate?: Date;
+  updatedDate?: Date;
   isArticle?: boolean;
+  pageType?: "home" | "article" | "profile" | "collection" | "page";
   noindex?: boolean;
+  nofollow?: boolean;
+  image?: string;
+  imageAlt?: string;
   tags?: string[];
+  wordCount?: number;
+  readTime?: number;
+  prevUrl?: string;
+  nextUrl?: string;
+  breadcrumbs?: BreadcrumbItem[];
 }
 
 import "@fontsource-variable/space-grotesk";
@@ -18,22 +31,36 @@ import Footer from "../components/Footer.astro";
 import BackToTop from "../components/BackToTop.astro";
 import TuiShell from "../components/TuiShell.astro";
 import { siteConfig } from "../config/site";
+import { toCanonicalUrl } from "../utils/posts";
 import "../styles/global.css";
 import "../styles/tui.css";
 
 const {
-  title = siteConfig.title,
+  title = siteConfig.homeTitle,
+  headline,
   description = siteConfig.description,
   author = siteConfig.author,
-  url = new URL(Astro.url.pathname, siteConfig.url).toString(),
+  url = toCanonicalUrl(Astro.url.pathname, siteConfig.url),
   pubDate,
+  updatedDate,
   isArticle = false,
+  pageType = isArticle ? "article" : "page",
   noindex = false,
+  nofollow = false,
+  image,
+  imageAlt,
   tags = [],
+  wordCount,
+  readTime,
+  prevUrl,
+  nextUrl,
+  breadcrumbs = [],
 } = Astro.props;
 
 const pageTitle =
-  title === siteConfig.title ? title : `${title} | ${siteConfig.title}`;
+  title === siteConfig.title || title === siteConfig.homeTitle
+    ? title
+    : `${title} | ${siteConfig.title}`;
 
 const desktopTuiProb = siteConfig.uiRollout.desktopTuiProbability;
 const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
@@ -44,18 +71,40 @@ const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="theme-color"
+      content="#f6f6f2"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0d1017"
+      media="(prefers-color-scheme: dark)"
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/images/avatar.png" />
     <meta name="generator" content={Astro.generator} />
     <Seo
       title={pageTitle}
+      headline={headline ?? title}
       description={description}
       author={author}
       url={url}
       pubDate={pubDate}
+      updatedDate={updatedDate}
       isArticle={isArticle}
+      pageType={pageType}
       noindex={noindex}
+      nofollow={nofollow}
+      image={image}
+      imageAlt={imageAlt}
       tags={tags}
+      wordCount={wordCount}
+      readTime={readTime}
+      prevUrl={prevUrl}
+      nextUrl={nextUrl}
+      breadcrumbs={breadcrumbs}
     />
     <slot name="head" />
     <script is:inline define:vars={{ desktopTuiProb, mobileTuiProb }}>
@@ -124,7 +173,7 @@ const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
 
         root.dataset.ui = ui;
 
-        // Load Maple Mono webfonts asynchronously only when TUI mode is active
+        // Load Maple Mono webfonts asynchronously (non-render-blocking) only when TUI mode is active
         if (ui === "tui") {
           const preconnect = document.createElement("link");
           preconnect.rel = "preconnect";
@@ -137,6 +186,10 @@ const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
           for (const w of weights) {
             const link = document.createElement("link");
             link.rel = "stylesheet";
+            link.media = "print";
+            link.onload = () => {
+              link.media = "all";
+            };
             link.href = `https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.5/${w}.css`;
             link.setAttribute("data-maple-font", "1");
             document.head.appendChild(link);

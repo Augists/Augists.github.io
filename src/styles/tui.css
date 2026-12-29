@@ -685,6 +685,9 @@ html[data-ui="tui"] .tui-kbd-cursor {
 }
 .pane-title,
 .pane-meta {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
   pointer-events: auto;
   padding: 2px 7px;
   background: linear-gradient(to bottom, var(--tui-canvas) 50%, var(--tui-surface) 50%);
@@ -742,6 +745,7 @@ html[data-ui="tui"] .tui-kbd-cursor {
   margin-bottom: 8px;
 }
 .whoami-name {
+  margin: 0;
   font-size: 16px;
   font-weight: 700;
   color: var(--tui-text);

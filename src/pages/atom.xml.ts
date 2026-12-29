@@ -1,18 +1,30 @@
 import type { APIRoute } from "astro";
 import { siteConfig } from "../config/site";
-import { escapeXml, getSortedPosts } from "../utils/posts";
+import {
+  buildMetaDescription,
+  escapeXml,
+  getSortedPosts,
+  postHref,
+} from "../utils/posts";
 
 export const GET: APIRoute = async ({ site }) => {
   const baseUrl = (site ?? new URL(siteConfig.url)).toString().replace(/\/$/, "");
   const sorted = await getSortedPosts();
   const updated = sorted.length
-    ? sorted[0].data.date.toISOString()
+    ? (sorted[0].data.updated ?? sorted[0].data.date).toISOString()
     : new Date().toISOString();
 
   const entries = sorted
     .map((blog) => {
-      const entryUrl = `${baseUrl}/${blog.slug}`;
+      const entryUrl = `${baseUrl}${postHref(blog.slug)}`;
       const published = blog.data.date.toISOString();
+      const modified = (blog.data.updated ?? blog.data.date).toISOString();
+      const summary = buildMetaDescription(
+        blog.data.description,
+        blog.body,
+        blog.data.title,
+        240,
+      );
       const categories = (blog.data.tags ?? [])
         .map((tag) => `    <category term="${escapeXml(tag)}" />`)
         .join("\n");
@@ -23,9 +35,9 @@ export const GET: APIRoute = async ({ site }) => {
         `    <link href="${escapeXml(entryUrl)}" rel="alternate" type="text/html" />`,
         `    <id>${escapeXml(entryUrl)}</id>`,
         `    <published>${published}</published>`,
-        `    <updated>${published}</updated>`,
+        `    <updated>${modified}</updated>`,
         `    <author><name>${escapeXml(blog.data.author || siteConfig.author)}</name></author>`,
-        `    <summary type="text">${escapeXml(blog.data.description ?? "")}</summary>`,
+        `    <summary type="text">${escapeXml(summary)}</summary>`,
         categories,
         "  </entry>",
       ]
@@ -37,7 +49,7 @@ export const GET: APIRoute = async ({ site }) => {
   const xml = [
     '<?xml version="1.0" encoding="utf-8"?>',
     '<feed xmlns="http://www.w3.org/2005/Atom">',
-    `  <title>${escapeXml(siteConfig.title)}</title>`,
+    `  <title>${escapeXml(siteConfig.homeTitle)}</title>`,
     `  <subtitle>${escapeXml(siteConfig.description)}</subtitle>`,
     `  <link href="${escapeXml(`${baseUrl}/atom.xml`)}" rel="self" type="application/atom+xml" />`,
     `  <link href="${escapeXml(`${baseUrl}/`)}" rel="alternate" type="text/html" />`,

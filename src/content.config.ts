@@ -4,10 +4,19 @@ const posts = defineCollection({
   type: "content",
   schema: () =>
     z.object({
-      title: z.string(),
-      description: z.string(),
+      title: z
+        .string()
+        .transform((value) =>
+          value
+            .replace(/<br\s*\/?>/gi, ": ")
+            .replace(/\s+/g, " ")
+            .trim(),
+        ),
+      description: z.string().default(""),
       date: z.coerce.date(),
+      updated: z.coerce.date().optional(),
       author: z.string().default("Augists"),
+      image: z.string().optional(),
       tags: z
         .array(z.string())
         .or(z.string())

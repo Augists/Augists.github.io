@@ -3,9 +3,13 @@ import { render } from "astro:content";
 import BlogLayout from "../layouts/BlogLayout.astro";
 import type { BlogType } from "../content.config";
 import {
+  buildMetaDescription,
   calculateReadTime,
+  countWords,
+  getRelatedPosts,
   getSortedPosts,
   hasMathContent,
+  type RelatedPost,
 } from "../utils/posts";
 
 export async function getStaticPaths() {
@@ -14,29 +18,41 @@ export async function getStaticPaths() {
   const blogsWithMeta = blogs.map((blog) => ({
     blog,
     readTime: blog.data.readTime ?? calculateReadTime(blog.body),
+    wordCount: countWords(blog.body),
     hasMath: hasMathContent(blog.body, blog.data.mathjax),
+    metaDescription: buildMetaDescription(
+      blog.data.description,
+      blog.body,
+      blog.data.title,
+    ),
+    relatedPosts: getRelatedPosts(blog, blogs, 4),
   }));
 
-  return blogsWithMeta.map(({ blog, readTime, hasMath }, index) => {
-    const newer = index > 0 ? blogsWithMeta[index - 1].blog : null;
-    const older =
-      index < blogsWithMeta.length - 1 ? blogsWithMeta[index + 1].blog : null;
+  return blogsWithMeta.map(
+    ({ blog, readTime, wordCount, hasMath, metaDescription, relatedPosts }, index) => {
+      const newer = index > 0 ? blogsWithMeta[index - 1].blog : null;
+      const older =
+        index < blogsWithMeta.length - 1 ? blogsWithMeta[index + 1].blog : null;
 
-    return {
-      params: { slug: blog.slug },
-      props: {
-        blog,
-        readTime,
-        hasMath,
-        prevPost: older
-          ? { title: older.data.title, slug: older.slug, date: older.data.date }
-          : null,
-        nextPost: newer
-          ? { title: newer.data.title, slug: newer.slug, date: newer.data.date }
-          : null,
-      },
-    };
-  });
+      return {
+        params: { slug: blog.slug },
+        props: {
+          blog,
+          readTime,
+          wordCount,
+          hasMath,
+          metaDescription,
+          relatedPosts,
+          prevPost: older
+            ? { title: older.data.title, slug: older.slug, date: older.data.date }
+            : null,
+          nextPost: newer
+            ? { title: newer.data.title, slug: newer.slug, date: newer.data.date }
+            : null,
+        },
+      };
+    },
+  );
 }
 
 interface AdjacentPost {
@@ -48,23 +64,38 @@ interface AdjacentPost {
 interface Props {
   blog: BlogType;
   readTime: number;
+  wordCount: number;
   hasMath: boolean;
+  metaDescription: string;
+  relatedPosts: RelatedPost[];
   prevPost: AdjacentPost | null;
   nextPost: AdjacentPost | null;
 }
 
-const { blog, readTime, hasMath, prevPost, nextPost } = Astro.props;
+const {
+  blog,
+  readTime,
+  wordCount,
+  hasMath,
+  metaDescription,
+  relatedPosts,
+  prevPost,
+  nextPost,
+} = Astro.props;
 const { Content, headings } = await render(blog);
 ---
 
 <BlogLayout
   frontmatter={blog.data}
+  metaDescription={metaDescription}
   headings={headings}
   readTime={readTime}
+  wordCount={wordCount}
   hasMath={hasMath}
   slug={blog.slug}
   prevPost={prevPost}
   nextPost={nextPost}
+  relatedPosts={relatedPosts}
 >
   <Content />
 </BlogLayout>
