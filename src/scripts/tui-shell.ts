@@ -801,7 +801,7 @@ export function initTuiShell(): void {
   };
 
   document.addEventListener("keydown", (e) => {
-    if (!isTui()) return;
+    if (e.defaultPrevented || !isTui()) return;
     hideCtx();
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
