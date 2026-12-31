@@ -32,10 +32,9 @@ export function initTuiShell(): void {
     { key: "dashboard", label: "0::home", href: "/" },
     { key: "archive", label: "2::archive", href: "/archive/1/" },
     { key: "tags", label: "3::tags", href: "/tags/" },
-    { key: "gallery", label: "4::gallery", href: "/gallery/" },
-    { key: "links", label: "5::links", href: "/links/" },
-    { key: "about", label: "6::about", href: "/about/" },
-    { key: "subscribe", label: "7::sub", href: "/subscribe/" },
+    { key: "links", label: "4::links", href: "/links/" },
+    { key: "about", label: "5::about", href: "/about/" },
+    { key: "subscribe", label: "6::sub", href: "/subscribe/" },
   ];
   const COMMANDS = [
     { cmd: "colo tokyonight", desc: "Tokyo Night (暗)" },
@@ -55,10 +54,9 @@ export function initTuiShell(): void {
     { cmd: "home", desc: "前往 0::home" },
     { cmd: "archive", desc: "前往 2::archive" },
     { cmd: "tags", desc: "前往 3::tags" },
-    { cmd: "gallery", desc: "前往 4::gallery" },
-    { cmd: "links", desc: "前往 5::links" },
-    { cmd: "about", desc: "前往 6::about" },
-    { cmd: "sub", desc: "前往 7::sub" },
+    { cmd: "links", desc: "前往 4::links" },
+    { cmd: "about", desc: "前往 5::about" },
+    { cmd: "sub", desc: "前往 6::sub" },
     { cmd: "toc", desc: "文章页开关目录" },
     { cmd: "comments", desc: "文章页跳到 Giscus 评论区" },
     { cmd: "noh", desc: "清空首页搜索过滤" },
@@ -492,7 +490,6 @@ export function initTuiShell(): void {
     } else if (cmd === "home" || cmd === "dashboard") location.href = "/";
     else if (cmd === "archive") location.href = "/archive/1/";
     else if (cmd === "tags") location.href = "/tags/";
-    else if (cmd === "gallery") location.href = "/gallery/";
     else if (cmd === "links") location.href = "/links/";
     else if (cmd === "about") location.href = "/about/";
     else if (cmd === "sub" || cmd === "subscribe" || cmd === "rss")
@@ -516,13 +513,8 @@ export function initTuiShell(): void {
     }
   };
 
-  /* ── Shared Page Keyboard Cursor (Archive / Gallery / Links) ── */
+  /* ── Shared Page Keyboard Cursor (Archive / Links) ── */
   const getNavigableItems = (): HTMLElement[] => {
-    if (activeWin === "gallery") {
-      return Array.from(
-        document.querySelectorAll<HTMLElement>("[data-photo-card]"),
-      ).filter((el) => el.style.display !== "none" && !el.hasAttribute("data-broken"));
-    }
     if (activeWin === "links") {
       return Array.from(document.querySelectorAll<HTMLElement>("main a.cover-card"));
     }
@@ -558,12 +550,7 @@ export function initTuiShell(): void {
   const activateListCursor = () => {
     const items = getNavigableItems();
     if (listCursor < 0 || !items[listCursor]) return false;
-    const el = items[listCursor];
-    if (activeWin === "gallery") {
-      el.querySelector<HTMLElement>("[data-lightbox-trigger]")?.click();
-    } else {
-      el.click();
-    }
+    items[listCursor].click();
     return true;
   };
 
@@ -613,13 +600,6 @@ export function initTuiShell(): void {
       else if (act === "yank") yankUrl();
       else if (act === "back") smartBack();
     });
-  });
-
-  document.querySelector("[data-gallery-filters]")?.addEventListener("click", () => {
-    document
-      .querySelectorAll(".tui-kbd-cursor")
-      .forEach((el) => el.classList.remove("tui-kbd-cursor"));
-    listCursor = -1;
   });
 
   $<HTMLInputElement>("tuiPaletteInput")?.addEventListener("input", () => {
@@ -757,24 +737,6 @@ export function initTuiShell(): void {
       });
     });
 
-  /* Gallery lightbox wheel support */
-  const galleryLightbox = document.querySelector<HTMLElement>("[data-lightbox]");
-  if (galleryLightbox) {
-    galleryLightbox.addEventListener(
-      "wheel",
-      (e) => {
-        if (!isTui() || galleryLightbox.classList.contains("hidden")) return;
-        e.preventDefault();
-        const btn =
-          e.deltaY > 0
-            ? document.querySelector<HTMLElement>("[data-lightbox-next]")
-            : document.querySelector<HTMLElement>("[data-lightbox-prev]");
-        btn?.click();
-      },
-      { passive: false },
-    );
-  }
-
   /* Scroll percentage & Back-to-top */
   const updateScrollStatus = () => {
     if (!isTui()) return;
@@ -811,7 +773,7 @@ export function initTuiShell(): void {
       return;
     }
 
-    if (e.altKey && e.key >= "0" && e.key <= "7") {
+    if (e.altKey && e.key >= "0" && e.key <= "6") {
       e.preventDefault();
       let lastPost = "/archive/1/";
       try {
@@ -822,10 +784,9 @@ export function initTuiShell(): void {
         "1": lastPost,
         "2": "/archive/1/",
         "3": "/tags/",
-        "4": "/gallery/",
-        "5": "/links/",
-        "6": "/about/",
-        "7": "/subscribe/",
+        "4": "/links/",
+        "5": "/about/",
+        "6": "/subscribe/",
       };
       if (map[e.key]) location.href = map[e.key];
       return;
@@ -863,20 +824,6 @@ export function initTuiShell(): void {
       if (e.key === "Escape" || e.key === "q" || e.key === "Enter") {
         e.preventDefault();
         proseLightbox.click();
-      }
-      return;
-    }
-
-    if (galleryLightbox && !galleryLightbox.classList.contains("hidden")) {
-      if (e.key === "l" || e.key === "j") {
-        e.preventDefault();
-        document.querySelector<HTMLElement>("[data-lightbox-next]")?.click();
-      } else if (e.key === "h" || e.key === "k") {
-        e.preventDefault();
-        document.querySelector<HTMLElement>("[data-lightbox-prev]")?.click();
-      } else if (e.key === "q") {
-        e.preventDefault();
-        document.querySelector<HTMLElement>("[data-lightbox-close]")?.click();
       }
       return;
     }
@@ -1069,13 +1016,12 @@ export function initTuiShell(): void {
     }
 
     if (
-      activeWin === "gallery" ||
       activeWin === "links" ||
       activeWin === "archive" ||
       activeWin === "tags"
     ) {
       const cols =
-        activeWin === "gallery" || activeWin === "links"
+        activeWin === "links"
           ? window.innerWidth <= 640
             ? 1
             : window.innerWidth <= 1020

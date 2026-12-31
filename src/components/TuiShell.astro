@@ -19,21 +19,19 @@ const activeWin = isArticle
       ? "archive"
       : cleanPath.startsWith("/tags")
         ? "tags"
-        : cleanPath.startsWith("/gallery")
-          ? "gallery"
-          : cleanPath.startsWith("/links")
-            ? "links"
-            : cleanPath.startsWith("/about")
-              ? "about"
-              : cleanPath.startsWith("/subscribe")
-                ? "subscribe"
-                : "404";
+        : cleanPath.startsWith("/links")
+          ? "links"
+          : cleanPath.startsWith("/about")
+            ? "about"
+            : cleanPath.startsWith("/subscribe")
+              ? "subscribe"
+              : "404";
 
 const desktopProb = siteConfig.uiRollout.desktopTuiProbability;
 const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
 ---
 
-<!-- Top Tmux 8-Window Bar -->
+<!-- Top Tmux 7-Window Bar -->
 <header class="tui-topbar" data-tui-only data-nosnippet>
   <div class="tui-topbar-left">
     <a class="tui-brand" href="/" title="返回 0::home">
@@ -55,17 +53,14 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
     <a class:list={["tui-win", activeWin === "tags" && "active"]} href="/tags/" data-tui-win="tags" title="Alt+3 · 标签">
       <span class="nf">&#xf02c;</span><span class="idx">3::</span>tags
     </a>
-    <a class:list={["tui-win", activeWin === "gallery" && "active"]} href="/gallery/" data-tui-win="gallery" title="Alt+4 · 光影画廊">
-      <span class="nf">&#xf030;</span><span class="idx">4::</span>gallery
+    <a class:list={["tui-win", activeWin === "links" && "active"]} href="/links/" data-tui-win="links" title="Alt+4 · 友链">
+      <span class="nf">&#xf0c1;</span><span class="idx">4::</span>links
     </a>
-    <a class:list={["tui-win", activeWin === "links" && "active"]} href="/links/" data-tui-win="links" title="Alt+5 · 友链">
-      <span class="nf">&#xf0c1;</span><span class="idx">5::</span>links
+    <a class:list={["tui-win", activeWin === "about" && "active"]} href="/about/" data-tui-win="about" title="Alt+5 · 关于">
+      <span class="nf">&#xf007;</span><span class="idx">5::</span>about
     </a>
-    <a class:list={["tui-win", activeWin === "about" && "active"]} href="/about/" data-tui-win="about" title="Alt+6 · 关于">
-      <span class="nf">&#xf007;</span><span class="idx">6::</span>about
-    </a>
-    <a class:list={["tui-win", activeWin === "subscribe" && "active"]} href="/subscribe/" data-tui-win="subscribe" title="Alt+7 · 订阅与 RSS">
-      <span class="nf">&#xf09e;</span><span class="idx">7::</span>sub
+    <a class:list={["tui-win", activeWin === "subscribe" && "active"]} href="/subscribe/" data-tui-win="subscribe" title="Alt+6 · 订阅与 RSS">
+      <span class="nf">&#xf09e;</span><span class="idx">6::</span>sub
     </a>
   </div>
   <div class="tui-topbar-right">
@@ -202,8 +197,8 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
     <div class="tui-help-sec">
       <div class="tui-help-sec-t">// 全局导航（支持中文输入法全角 ： / ？ 自动识别）</div>
       <div class="tui-help-grid">
-        <span class="tui-help-k">gt / gT 或 ] / [</span><span class="tui-help-d">顺/逆序切换 Tmux 窗口（home / archive / tags / gallery / links / about / sub）</span>
-        <span class="tui-help-k">Alt + 0..7</span><span class="tui-help-d">直达对应编号页面（Alt+0 首页、Alt+1 最近文章、Alt+2 归档、Alt+3 标签...）</span>
+        <span class="tui-help-k">gt / gT 或 ] / [</span><span class="tui-help-d">顺/逆序切换 Tmux 窗口（home / archive / tags / links / about / sub）</span>
+        <span class="tui-help-k">Alt + 0..6</span><span class="tui-help-d">直达对应编号页面（Alt+0 首页、Alt+1 最近文章、Alt+2 归档、Alt+3 标签...）</span>
         <span class="tui-help-k">Ctrl+K / :find</span><span class="tui-help-d">全局模糊搜索所有文章、标签与页面</span>
         <span class="tui-help-k">: 或 ：</span><span class="tui-help-d">进入底部 Ex 命令行（↑/↓ 历史命令，Tab Wildmenu 补全）</span>
         <span class="tui-help-k">yy / L / :font</span><span class="tui-help-d">yy 复制当前页面链接；L 开关 Maple 连字；:font 切文章正文字体</span>
@@ -215,7 +210,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
       <div class="tui-help-sec-t">// 首页 Dashboard &amp; 列表页</div>
       <div class="tui-help-grid">
         <span class="tui-help-k">1..4 / h / l / Tab</span><span class="tui-help-d">在首页 4 个 Tmux 窗格间切换焦点；归档/标签页 h/l 翻页</span>
-        <span class="tui-help-k">j / k / ↑ / ↓</span><span class="tui-help-d">在首页、归档、标签、画廊、友链中移动光标</span>
+        <span class="tui-help-k">j / k / ↑ / ↓</span><span class="tui-help-d">在首页、归档、标签、友链中移动光标</span>
         <span class="tui-help-k">gg / G / Enter / Esc</span><span class="tui-help-d">首项 / 末项 / 打开高亮项 / 清空首页过滤</span>
       </div>
     </div>
@@ -226,7 +221,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
         <span class="tui-help-k">j/k · Ctrl+d/u · d/u</span><span class="tui-help-d">平滑行滚动 / 半屏翻页滚动（Space 也可向下翻页）</span>
         <span class="tui-help-k">[[ / ]] · t · c</span><span class="tui-help-d">跳上/下一节标题 · 折叠/展开侧边目录栏 · 直达 Giscus 评论区</span>
         <span class="tui-help-k">p / n · q</span><span class="tui-help-d">上一篇 / 下一篇 · 关闭灯箱或智能返回上一页</span>
-        <span class="tui-help-k">空白右键 / 滚轮</span><span class="tui-help-d">空白处右键弹 TUI 菜单；画廊灯箱内滚轮切图；代码块右上角一键复制</span>
+        <span class="tui-help-k">空白右键 / 代码块</span><span class="tui-help-d">空白处右键弹 TUI 菜单；代码块右上角一键复制</span>
       </div>
     </div>
   </div>

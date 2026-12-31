@@ -223,7 +223,7 @@ html[data-ui="tui"] pre {
   font-family: var(--font-maple) !important;
 }
 
-/* Sharp 0px TUI aesthetic across shared Astro pages (Archive, Gallery, Links, About, Subscribe, 404) */
+/* Sharp 0px TUI aesthetic across shared Astro pages (Archive, Links, About, Subscribe, 404) */
 html[data-ui="tui"] .editorial-wrap {
   max-width: 1340px;
   padding-left: 18px;
@@ -369,16 +369,6 @@ html[data-ui="tui"] .index-row:hover {
   background: var(--tui-surface);
 }
 
-html[data-ui="tui"] [data-photo-card] {
-  border-color: var(--tui-border);
-  background: var(--tui-surface);
-}
-
-html[data-ui="tui"] [data-photo-card]:hover {
-  border-color: var(--t-blue);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
-}
-
 html[data-ui="tui"] .markdown {
   font-family: var(--font-maple);
   font-size: 14.5px;
@@ -423,7 +413,7 @@ html[data-ui="tui"] .toc-link.is-active {
   background: var(--tui-accent-bg);
 }
 
-/* Keyboard cursor highlight across shared pages (Archive, Gallery, Links, Tags) */
+/* Keyboard cursor highlight across shared pages (Archive, Links, Tags) */
 html[data-ui="tui"] .tui-kbd-cursor {
   outline: 1px solid var(--t-blue) !important;
   border-color: var(--t-blue) !important;

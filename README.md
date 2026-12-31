@@ -17,7 +17,7 @@ npm run build
 - 文章：`src/content/posts`（保留原有目录层级、frontmatter 与标签）
 - About：`src/content/pages/about.md`
 - 友链：`src/config/site.ts` 的 `friendLinks` 数组
-- 静态资源：`public/`（包含 `CNAME`、订阅页、画廊等）
+- 静态资源：`public/`（包含 `CNAME`、图标与字体等）
 
 ## 特性
 
