@@ -201,6 +201,24 @@ export function initTuiShell(): void {
       setEcho("[INFO] No TOC sidebar on this page");
       return;
     }
+    if (window.innerWidth < 1024) {
+      const mobileToc = document.querySelector<HTMLDetailsElement>(
+        "[data-article-mobile-toc]",
+      );
+      if (!mobileToc) {
+        setEcho("[INFO] No outline headings in this post");
+        return;
+      }
+      mobileToc.open = !mobileToc.open;
+      if (mobileToc.open) {
+        mobileToc.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      setEcho(
+        `outline ==> ${mobileToc.open ? "EXPANDED" : "COLLAPSED"}`,
+        "ok",
+      );
+      return;
+    }
     const next =
       document.documentElement.dataset.tocHidden === "true" ? "false" : "true";
     document.documentElement.dataset.tocHidden = next;
@@ -279,6 +297,7 @@ export function initTuiShell(): void {
         document.documentElement.dataset.scheme || "tokyonight",
       );
       setEcho(reason || "Switched ==> Terminal UI", "ok");
+      requestAnimationFrame(syncActiveTopbarTab);
       window.dispatchEvent(new CustomEvent("augists:ui-changed", { detail: "tui" }));
     } else {
       syncDarkClassForClassic();
@@ -1082,8 +1101,22 @@ export function initTuiShell(): void {
       });
   });
 
+  const syncActiveTopbarTab = () => {
+    const strip = document.querySelector<HTMLElement>(".tui-topbar-left");
+    const activeTab = strip?.querySelector<HTMLElement>(".tui-win.active");
+    if (!strip || !activeTab) return;
+    const stripRect = strip.getBoundingClientRect();
+    const tabRect = activeTab.getBoundingClientRect();
+    if (tabRect.right > stripRect.right || tabRect.left < stripRect.left) {
+      const targetLeft =
+        activeTab.offsetLeft - (strip.clientWidth - activeTab.offsetWidth) / 2;
+      strip.scrollLeft = Math.max(0, targetLeft);
+    }
+  };
+
   setScheme(document.documentElement.dataset.scheme || "tokyonight", true);
   applyLigaUI(true);
   applyProseUI(true);
   updateScrollStatus();
+  requestAnimationFrame(syncActiveTopbarTab);
 }

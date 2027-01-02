@@ -4,7 +4,7 @@ import { getSortedPosts } from "../../../utils/posts";
 
 export async function getStaticPaths() {
   const blogs = await getSortedPosts();
-  const years = [...new Set(blogs.map((blog) => blog.data.date.getFullYear()))];
+  const years = [...new Set(blogs.map((blog) => blog.data.date.getUTCFullYear()))];
   return years.map((year) => ({ params: { year: String(year) } }));
 }
 

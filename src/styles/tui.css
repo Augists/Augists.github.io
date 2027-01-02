@@ -202,7 +202,7 @@ html[data-ui="tui"] body {
   font-family: var(--font-maple);
   font-size: 13.5px;
   line-height: 1.65;
-  padding-bottom: 62px;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
 html[data-ui="tui"] button,
@@ -325,7 +325,22 @@ html[data-ui="tui"][data-toc-hidden="true"] [data-article-layout] {
   align-items: center;
   gap: 6px;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   color: var(--tui-muted);
+}
+
+.tui-art-path > a,
+.tui-art-path > .op {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.tui-art-path > .truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tui-art-path a {
@@ -383,7 +398,16 @@ html[data-ui="tui"][data-prose="sans"] .markdown blockquote {
 
 html[data-ui="tui"] .markdown h2::before {
   content: "## ";
+  display: inline;
   color: var(--t-amber);
+  background-color: transparent;
+  padding: 0;
+  margin-right: 0;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: inherit;
+  vertical-align: baseline;
+  transform: none;
 }
 
 html[data-ui="tui"] .markdown h3::before {
@@ -465,13 +489,14 @@ html[data-ui="tui"] .tui-kbd-cursor {
   justify-content: space-between;
   background: var(--tui-surface);
   border-bottom: 1px solid var(--tui-border);
-  min-height: 34px;
+  height: 34px;
   font-size: 12px;
 }
 
 .tui-topbar-left {
   display: flex;
   align-items: stretch;
+  flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -690,6 +715,13 @@ html[data-ui="tui"] .tui-kbd-cursor {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.pane-title {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.pane-meta {
+  flex-shrink: 0;
+}
 .tui-pane.focused .pane-title {
   color: var(--t-blue);
   font-weight: 700;
@@ -702,6 +734,10 @@ html[data-ui="tui"] .tui-kbd-cursor {
   position: absolute;
   bottom: -9px;
   right: 12px;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 1px 7px;
   font-size: 11.5px;
   line-height: 1;
@@ -718,13 +754,13 @@ html[data-ui="tui"] .tui-kbd-cursor {
 .tui-dash-grid {
   display: grid;
   grid-template-columns: 336px minmax(0, 1fr);
-  gap: 18px;
+  gap: 24px 18px;
   align-items: start;
 }
 .tui-dash-col {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
   min-width: 0;
 }
 
@@ -848,7 +884,7 @@ html[data-ui="tui"] .tui-kbd-cursor {
 .tui-year-row {
   display: grid;
   width: 100%;
-  grid-template-columns: 42px 1fr 28px;
+  grid-template-columns: 42px 1fr 32px;
   gap: 8px;
   align-items: center;
   font-size: 12px;
@@ -891,9 +927,10 @@ html[data-ui="tui"] .tui-kbd-cursor {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   font-size: 11.5px;
   color: var(--tui-muted);
-  gap: 8px;
+  gap: 4px 8px;
 }
 .tui-feat-title {
   font-size: 13.5px;
@@ -959,6 +996,18 @@ html[data-ui="tui"] .tui-kbd-cursor {
   align-items: center;
 }
 
+.tui-dash-list-foot {
+  margin-top: 12px;
+  padding-bottom: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--tui-muted);
+}
+
 .tui-empty {
   padding: 24px 12px;
   text-align: center;
@@ -970,7 +1019,7 @@ html[data-ui="tui"] .tui-kbd-cursor {
 .tui-tags-split {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  gap: 18px;
+  gap: 24px 18px;
   align-items: start;
 }
 .tui-tag-list-col {
@@ -1004,6 +1053,7 @@ html[data-ui="tui"] .tui-kbd-cursor {
   z-index: 50;
   background: var(--tui-surface);
   border-top: 1px solid var(--tui-border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   font-size: 12px;
 }
 .nvim-statusline {
@@ -1015,11 +1065,17 @@ html[data-ui="tui"] .tui-kbd-cursor {
   height: 26px;
   overflow: hidden;
 }
-.st-left,
+.st-left {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
 .st-right {
   display: flex;
   align-items: stretch;
-  min-width: 0;
+  flex-shrink: 0;
 }
 .mode-pill {
   display: inline-flex;
@@ -1070,10 +1126,19 @@ html[data-ui="tui"] .tui-kbd-cursor {
   color: var(--tui-muted);
   white-space: nowrap;
 }
+.st-seg.hidden,
+.prompt-clear.hidden {
+  display: none !important;
+}
 .st-seg.bright {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 26px;
   color: var(--tui-text);
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .st-seg.btn:hover {
   background: var(--tui-accent-bg);
@@ -1107,9 +1172,9 @@ html[data-ui="tui"] .tui-kbd-cursor {
   padding: 0 12px;
   background: var(--tui-canvas);
 }
-.cmd-prefix { color: var(--t-amber); font-weight: 700; }
+.cmd-prefix { color: var(--t-amber); font-weight: 700; flex-shrink: 0; }
 .cmd-input {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0;
   background: none;
   border: 0;
@@ -1119,6 +1184,9 @@ html[data-ui="tui"] .tui-kbd-cursor {
 }
 .cmd-input::placeholder { color: var(--tui-faint); font-style: italic; }
 .cmd-echo {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 52%;
   color: var(--tui-muted);
   font-size: 12px;
   white-space: nowrap;
@@ -1132,7 +1200,7 @@ html[data-ui="tui"] .tui-kbd-cursor {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: 56px;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
   background: var(--tui-surface);
   border: 1px solid var(--t-blue);
@@ -1298,9 +1366,16 @@ html[data-ui="tui"] .tui-kbd-cursor {
   .tui-dash-grid,
   .tui-tags-split {
     grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .tui-dash-col {
+    gap: 26px;
   }
   .tui-featured-grid {
     grid-template-columns: 1fr;
+  }
+  .tui-tag-list-col {
+    max-height: 36vh;
   }
 }
 
@@ -1309,24 +1384,134 @@ html[data-ui="tui"] .tui-kbd-cursor {
     padding-left: 10px;
     padding-right: 10px;
   }
-  .tui-post-row {
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: 4px 8px;
-  }
-  .tui-row-date,
-  .tui-row-tags {
-    grid-column: 2;
-    justify-content: flex-start;
+  html[data-ui="tui"] .index-row {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 6px;
+    padding-right: 6px;
   }
   .tui-topbar-right {
+    gap: 4px;
+    padding: 4px 6px;
+    border-left: 1px solid var(--tui-border);
+  }
+  .tui-chip-desktop {
     display: none;
+  }
+  .top-chip {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+  #tuiPaletteBtn .nf {
+    margin-right: 0;
+  }
+  .prompt-input-wrap {
+    flex: 1 1 100%;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .prompt-host {
+    display: none;
+  }
+  .tui-pane {
+    padding: 16px 12px 15px;
+  }
+  .pane-legend-top {
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .pane-title,
+  .pane-meta {
+    padding: 2px 5px;
+  }
+  .pane-legend-bottom {
+    right: 8px;
+    max-width: calc(100% - 16px);
+    font-size: 10.5px;
+  }
+  .tui-post-row {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 3px 8px;
+    padding: 9px 6px;
+    align-items: baseline;
+  }
+  .tui-row-ptr {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .tui-row-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .tui-row-date {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .tui-row-tags {
+    grid-column: 2;
+    grid-row: 3;
+    justify-content: flex-start;
+  }
+  .tui-art-actions {
+    width: 100%;
+    gap: 6px 10px;
   }
   .st-hide-sm,
   .pl-sep {
     display: none;
   }
+  .mode-pill {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .st-seg {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .st-colo,
+  .st-pos {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .nvim-cmdline {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .cmd-echo:not(.ok):not(.err),
+  .nvim-cmdline:focus-within .cmd-echo {
+    display: none;
+  }
+  .cmd-echo.ok,
+  .cmd-echo.err {
+    max-width: 48%;
+    font-size: 11px;
+  }
+  .tui-palette-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .tui-palette-item > span:first-child {
+    max-width: 100%;
+  }
+  .tui-palette-foot {
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
   .tui-help-grid {
-    grid-template-columns: 120px 1fr;
+    grid-template-columns: 110px 1fr;
+  }
+}
+
+@media (max-width: 400px) {
+  .tui-help-grid {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .tui-help-d {
+    margin-bottom: 6px;
   }
 }
 

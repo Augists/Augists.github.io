@@ -49,7 +49,7 @@ const getTagCls = (t: string) => {
     <div class="tui-prompt-inner">
       <label class="prompt-input-wrap">
         <span class="prompt-ps1">
-          <span class="nf">&#xf489;</span>augists@blog <span class="path">~/posts</span> <span class="arrow">==&gt;</span>
+          <span class="nf">&#xf489;</span><span class="prompt-host">augists@blog </span><span class="path">~/posts</span> <span class="arrow">==&gt;</span>
         </span>
         <input
           class="prompt-input"
@@ -220,9 +220,9 @@ const getTagCls = (t: string) => {
             ))
           }
         </div>
-        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--tui-muted);">
+        <div class="tui-dash-list-foot">
           <span id="tuiDashListHint" data-nosnippet>默认展示最新 15 篇 · 搜索或选标签实时过滤全站</span>
-          <a href="/archive/1/" style="color:var(--t-cyan);">ALL ARCHIVE ({allPosts.length}) --&gt;</a>
+          <a href="/archive/1/" style="color:var(--t-cyan);white-space:nowrap;">ALL ARCHIVE ({allPosts.length}) --&gt;</a>
         </div>
         <div class="pane-legend-bottom" id="tuiDashFooterLegend" data-nosnippet>1/15 :: j/k move · Enter ==&gt; [Z]</div>
       </section>

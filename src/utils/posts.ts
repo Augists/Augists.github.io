@@ -236,7 +236,7 @@ export function toPostSummary(blog: BlogType): PostSummary {
     description: sanitizeDescription(blog.data.description),
     date: formatIsoDate(blog.data.date),
     isoDate: blog.data.date.toISOString(),
-    year: blog.data.date.getFullYear(),
+    year: blog.data.date.getUTCFullYear(),
     tags: Array.isArray(blog.data.tags) ? blog.data.tags : [],
     featured: Boolean(blog.data.featured),
     readTime: blog.data.readTime ?? calculateReadTime(blog.body),

@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { siteConfig } from "../config/site";
+import { FEED_ITEM_LIMIT, renderFeedHtml } from "../utils/feed";
 import {
   buildMetaDescription,
   escapeXml,
@@ -15,10 +16,34 @@ export async function GET(context: APIContext) {
     });
   }
 
-  const sorted = await getSortedPosts();
+  const baseUrl = context.site.toString().replace(/\/$/, "");
+  const sorted = (await getSortedPosts()).slice(0, FEED_ITEM_LIMIT);
   const lastBuildDate = sorted.length
     ? (sorted[0].data.updated ?? sorted[0].data.date).toUTCString()
     : new Date().toUTCString();
+
+  const items = await Promise.all(
+    sorted.map(async (blog) => {
+      const link = postHref(blog.slug);
+      const entryUrl = `${baseUrl}${link}`;
+      const content = await renderFeedHtml(blog.body, baseUrl, entryUrl);
+
+      return {
+        title: blog.data.title,
+        description: buildMetaDescription(
+          blog.data.description,
+          blog.body,
+          blog.data.title,
+          240,
+        ),
+        content,
+        pubDate: blog.data.date,
+        categories: blog.data.tags,
+        link,
+        customData: `<dc:creator>${escapeXml(blog.data.author || siteConfig.author)}</dc:creator>`,
+      };
+    }),
+  );
 
   return rss({
     title: siteConfig.homeTitle,
@@ -34,18 +59,6 @@ export async function GET(context: APIContext) {
       `<lastBuildDate>${lastBuildDate}</lastBuildDate>`,
       `<atom:link href="${siteConfig.url}/rss.xml" rel="self" type="application/rss+xml"/>`,
     ].join(""),
-    items: sorted.map((blog) => ({
-      title: blog.data.title,
-      description: buildMetaDescription(
-        blog.data.description,
-        blog.body,
-        blog.data.title,
-        240,
-      ),
-      pubDate: blog.data.date,
-      categories: blog.data.tags,
-      link: postHref(blog.slug),
-      customData: `<dc:creator>${escapeXml(blog.data.author || siteConfig.author)}</dc:creator>`,
-    })),
+    items,
   });
 }

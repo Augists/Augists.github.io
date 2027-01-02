@@ -9,12 +9,12 @@ import { getSortedPosts } from "../../../utils/posts";
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   const blogs = await getSortedPosts();
   const years = [
-    ...new Set(blogs.map((blog) => blog.data.date.getFullYear())),
+    ...new Set(blogs.map((blog) => blog.data.date.getUTCFullYear())),
   ].sort((a, b) => b - a);
 
   return years.flatMap((year) => {
     const filteredBlogs = blogs.filter(
-      (blog) => blog.data.date.getFullYear() === year,
+      (blog) => blog.data.date.getUTCFullYear() === year,
     );
 
     return paginate(filteredBlogs, {

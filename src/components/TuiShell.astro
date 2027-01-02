@@ -64,19 +64,19 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
     </a>
   </div>
   <div class="tui-topbar-right">
-    <button type="button" class="top-chip" id="tuiPaletteBtn" title="全局模糊跳转 (Ctrl+K)">
-      <span class="nf">&#xf002;</span>Ctrl+K
+    <button type="button" class="top-chip" id="tuiPaletteBtn" aria-label="全局模糊跳转" title="全局模糊跳转 (Ctrl+K)">
+      <span class="nf">&#xf002;</span><span class="tui-chip-desktop">Ctrl+K</span>
     </button>
-    <button type="button" class="top-chip on" id="tuiTopLigaBtn" title="开关 Maple Mono 连字 (L)">
+    <button type="button" class="top-chip on tui-chip-desktop" id="tuiTopLigaBtn" title="开关 Maple Mono 连字 (L)">
       calt::ON
     </button>
-    <button type="button" class="top-chip" id="tuiTopProseBtn" title="切换文章正文字体 (:font)">
+    <button type="button" class="top-chip tui-chip-desktop" id="tuiTopProseBtn" title="切换文章正文字体 (:font)">
       font::maple
     </button>
     <button type="button" class="top-chip" id="tuiSwitchClassicBtn" title="切换到原版 Editorial 前端 (:classic)">
       classic
     </button>
-    <button type="button" class="top-chip" id="tuiHelpTopBtn" style="color:var(--t-amber)" title="键盘与鼠标指南 (? 或 ？)">
+    <button type="button" class="top-chip tui-chip-desktop" id="tuiHelpTopBtn" style="color:var(--t-amber)" title="键盘与鼠标指南 (? 或 ？)">
       <span class="nf">&#xf11c;</span>?
     </button>
   </div>
@@ -170,7 +170,7 @@ const mobileProb = siteConfig.uiRollout.mobileTuiProbability;
       class="cmd-input"
       id="tuiCmdInput"
       type="text"
-      placeholder="Ex 命令 (中文 ： 亦可触发): :colo gruvbox | :classic | :roll | :find | :help"
+      placeholder="Ex: :colo | :classic | :find | :help"
       autocomplete="off"
     />
     <span class="cmd-echo" id="tuiCmdEcho">Ctrl+K 跳转 · gt/gT 切窗 · L 切连字 · :classic 切旧版 · ? 帮助</span>
