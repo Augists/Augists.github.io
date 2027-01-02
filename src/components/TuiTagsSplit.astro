@@ -40,7 +40,7 @@ const firstTag = sortedTags[0];
             data-ti={i}
           >
             <span>
-              {i === 0 ? "==> " : "    "}
+              <span class="tui-tag-ptr">{i === 0 ? "==> " : "    "}</span>
               <span class="mtag note">[{tag}]</span>
             </span>
             <span style="color:var(--tui-muted);font-size:12px">{posts.length}</span>

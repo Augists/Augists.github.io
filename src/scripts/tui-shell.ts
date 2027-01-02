@@ -73,7 +73,8 @@ export function initTuiShell(): void {
   const isTui = () => document.documentElement.dataset.ui === "tui";
 
   let mode = "NORMAL";
-  let wildIdx = 0;
+  let wildIdx = -1;
+  let wildQuery = "";
   const cmdHistory: string[] = [];
   let cmdHistPos = -1;
   let pendingKey: string | null = null;
@@ -445,20 +446,23 @@ export function initTuiShell(): void {
   };
 
   /* ── Wildmenu & Ex Commands ── */
-  const renderWildmenu = () => {
-    const raw = ($<HTMLInputElement>("tuiCmdInput")?.value || "")
-      .trim()
-      .toLowerCase();
-    const matches = COMMANDS.filter(
-      (c) => !raw || c.cmd.includes(raw) || c.desc.toLowerCase().includes(raw),
+  const getWildMatches = () =>
+    COMMANDS.filter(
+      (c) =>
+        !wildQuery ||
+        c.cmd.includes(wildQuery) ||
+        c.desc.toLowerCase().includes(wildQuery),
     );
+
+  const renderWildmenu = () => {
+    const matches = getWildMatches();
     const wm = $("tuiWildmenu");
     if (!wm) return;
     if (mode !== "COMMAND" || !matches.length) {
       wm.classList.remove("open");
       return;
     }
-    if (wildIdx >= matches.length) wildIdx = 0;
+    if (wildIdx >= matches.length) wildIdx = -1;
     wm.innerHTML = matches
       .map(
         (m, i) =>
@@ -481,6 +485,8 @@ export function initTuiShell(): void {
       inp.value = "";
       inp.blur();
     }
+    wildQuery = "";
+    wildIdx = -1;
     $("tuiWildmenu")?.classList.remove("open");
     setMode("NORMAL");
   };
@@ -656,7 +662,8 @@ export function initTuiShell(): void {
   const cmdInput = $<HTMLInputElement>("tuiCmdInput");
   cmdInput?.addEventListener("focus", () => {
     setMode("COMMAND");
-    wildIdx = 0;
+    wildQuery = cmdInput.value.trim().toLowerCase();
+    wildIdx = -1;
     renderWildmenu();
   });
   cmdInput?.addEventListener("blur", () => {
@@ -668,7 +675,8 @@ export function initTuiShell(): void {
     }, 120);
   });
   cmdInput?.addEventListener("input", () => {
-    wildIdx = 0;
+    wildQuery = cmdInput.value.trim().toLowerCase();
+    wildIdx = -1;
     renderWildmenu();
   });
   cmdInput?.addEventListener("keydown", (e) => {
@@ -677,12 +685,14 @@ export function initTuiShell(): void {
       closeCmdMode();
     } else if (e.key === "Tab") {
       e.preventDefault();
-      const items =
-        $("tuiWildmenu")?.querySelectorAll<HTMLElement>(".tui-wild-item") || [];
-      if (items.length) {
-        if (e.shiftKey) wildIdx = (wildIdx - 1 + items.length) % items.length;
-        cmdInput.value = items[wildIdx % items.length].getAttribute("data-cmd") || "";
-        if (!e.shiftKey) wildIdx = (wildIdx + 1) % items.length;
+      const matches = getWildMatches();
+      if (matches.length) {
+        if (e.shiftKey) {
+          wildIdx = wildIdx <= 0 ? matches.length - 1 : wildIdx - 1;
+        } else {
+          wildIdx = (wildIdx + 1) % matches.length;
+        }
+        cmdInput.value = matches[wildIdx].cmd;
         renderWildmenu();
       }
     } else if (e.key === "ArrowUp") {
@@ -690,6 +700,8 @@ export function initTuiShell(): void {
       if (cmdHistory.length) {
         cmdHistPos = Math.min(cmdHistory.length - 1, cmdHistPos + 1);
         cmdInput.value = cmdHistory[cmdHistPos];
+        wildQuery = cmdInput.value.trim().toLowerCase();
+        wildIdx = -1;
         renderWildmenu();
       }
     } else if (e.key === "ArrowDown") {
@@ -701,6 +713,8 @@ export function initTuiShell(): void {
         cmdHistPos = -1;
         cmdInput.value = "";
       }
+      wildQuery = cmdInput.value.trim().toLowerCase();
+      wildIdx = -1;
       renderWildmenu();
     } else if (e.key === "Enter") {
       e.preventDefault();
@@ -859,7 +873,13 @@ export function initTuiShell(): void {
       }
       return;
     }
-    if ($("tuiPaletteModal")?.classList.contains("open")) return;
+    if ($("tuiPaletteModal")?.classList.contains("open")) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette();
+      }
+      return;
+    }
 
     if (
       e.key === ":" ||

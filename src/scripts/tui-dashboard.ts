@@ -71,6 +71,7 @@ export function initTuiDashboard(): void {
     postIdx: 0,
     p4Idx: 0,
     tag: "*",
+    year: "",
     query: "",
   };
 
@@ -78,6 +79,7 @@ export function initTuiDashboard(): void {
     const q = st.query.trim().toLowerCase();
     const list = allPosts.filter((p) => {
       if (st.tag !== "*" && !p.tags.includes(st.tag)) return false;
+      if (st.year && String(p.year) !== st.year) return false;
       if (!q) return true;
       return (
         p.title.toLowerCase().includes(q) ||
@@ -86,7 +88,7 @@ export function initTuiDashboard(): void {
         p.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
-    return q || st.tag !== "*" ? list : list.slice(0, 15);
+    return q || st.tag !== "*" || st.year ? list : list.slice(0, 15);
   };
 
   const renderPanesFocus = () => {
@@ -117,13 +119,22 @@ export function initTuiDashboard(): void {
     const box = document.getElementById("tuiDashPostList");
     const foot = document.getElementById("tuiDashFooterLegend");
     const lbl = document.getElementById("tuiActiveFilterLbl");
-    if (lbl) lbl.textContent = st.tag === "*" ? "*" : `[${st.tag}]`;
+    if (lbl) {
+      const parts = [
+        st.tag !== "*" ? `[${st.tag}]` : "",
+        st.year || "",
+      ].filter(Boolean);
+      lbl.textContent = parts.length ? parts.join(" · ") : "*";
+    }
 
     root.querySelectorAll<HTMLElement>("[data-dir-cat]").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-dir-cat") === st.tag);
     });
     root.querySelectorAll<HTMLElement>("[data-dash-tag]").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-dash-tag") === st.tag);
+    });
+    root.querySelectorAll<HTMLElement>("[data-dash-year]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-dash-year") === st.year);
     });
 
     const total = postsLoaded ? allPosts.length : totalCountAttr;
@@ -222,6 +233,16 @@ export function initTuiDashboard(): void {
     });
   });
 
+  const scrollPostsPaneOnMobile = () => {
+    if (window.innerWidth <= 1020) {
+      const postsPane = root.querySelector<HTMLElement>('[data-dash-pane="3"]');
+      if (postsPane) {
+        const y = postsPane.getBoundingClientRect().top + window.scrollY - 46;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    }
+  };
+
   root.querySelectorAll<HTMLElement>("[data-dash-tag]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const t = btn.getAttribute("data-dash-tag") || "*";
@@ -229,27 +250,32 @@ export function initTuiDashboard(): void {
       st.postIdx = 0;
       renderPosts();
       void ensurePostsLoaded();
+      window.__augistsTui?.setEcho?.(
+        st.tag === "*" ? "tag filter cleared" : `filter |> [${st.tag}]`,
+        "ok",
+      );
+      if (st.tag !== "*") scrollPostsPaneOnMobile();
     });
   });
 
   root.querySelectorAll<HTMLElement>("[data-dash-year]").forEach((row) => {
     row.addEventListener("click", () => {
       const yr = row.getAttribute("data-dash-year") || "";
-      st.query = st.query === yr ? "" : yr;
-      if (searchInp) searchInp.value = st.query;
-      clearBtn?.classList.toggle("hidden", !st.query);
+      st.year = st.year === yr ? "" : yr;
       st.postIdx = 0;
       renderPosts();
       void ensurePostsLoaded();
       window.__augistsTui?.setEcho?.(
-        st.query ? `rg "${st.query}"` : "filter cleared",
+        st.year ? `year == ${st.year}` : "year filter cleared",
         "ok",
       );
+      if (st.year) scrollPostsPaneOnMobile();
     });
   });
 
   window.addEventListener("tui:noh", () => {
     st.tag = "*";
+    st.year = "";
     st.query = "";
     if (searchInp) searchInp.value = "";
     clearBtn?.classList.add("hidden");
@@ -276,7 +302,7 @@ export function initTuiDashboard(): void {
     if (document.getElementById("tuiHelpModal")?.classList.contains("open"))
       return;
 
-    if (e.key === "Escape" && (st.tag !== "*" || st.query)) {
+    if (e.key === "Escape" && (st.tag !== "*" || st.year || st.query)) {
       e.preventDefault();
       window.dispatchEvent(new CustomEvent("tui:noh"));
       window.__augistsTui?.setEcho?.("[INFO] Search & tag filters cleared", "ok");

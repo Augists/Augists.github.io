@@ -34,6 +34,7 @@ interface Props {
   wordCount?: number;
   hasMath?: boolean;
   slug: string;
+  sourcePath?: string;
   headings?: Heading[];
   prevPost?: AdjacentPost | null;
   nextPost?: AdjacentPost | null;
@@ -47,6 +48,7 @@ const {
   wordCount,
   hasMath = false,
   slug,
+  sourcePath,
   headings = [],
   prevPost = null,
   nextPost = null,
@@ -155,14 +157,14 @@ const breadcrumbs = [
       </div>
 
       <h1
-        class="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-[-0.035em] leading-[1.14] text-foreground"
+        class="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-[-0.035em] leading-[1.14] text-foreground break-words"
       >
         {frontmatter.title}
       </h1>
 
       {
         cleanAbstract && (
-          <div class="mt-6 border border-line-soft border-l-4 border-l-accent bg-surface px-5 py-4 text-[0.97rem] leading-[1.8] text-foreground-soft">
+          <div class="mt-6 border border-line-soft border-l-4 border-l-accent bg-surface px-5 py-4 text-[0.97rem] leading-[1.8] text-foreground-soft break-words [overflow-wrap:anywhere]">
             <span class="editorial-kicker mr-2.5 align-baseline">ABSTRACT</span>
             <span>{cleanAbstract}</span>
           </div>
@@ -179,7 +181,12 @@ const breadcrumbs = [
         class="min-w-0 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-1 space-y-5"
       >
         <div class="border border-line-soft bg-surface p-5">
-          <Title frontmatter={frontmatter} readTime={readTime} slug={slug} />
+          <Title
+            frontmatter={frontmatter}
+            readTime={readTime}
+            slug={slug}
+            sourcePath={sourcePath}
+          />
         </div>
 
         {
@@ -358,7 +365,7 @@ const breadcrumbs = [
 
   <!-- Article Image Zoom Lightbox -->
   <div
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/88 p-4 backdrop-blur-sm cursor-zoom-out"
+    class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/88 p-4 backdrop-blur-sm cursor-zoom-out"
     data-prose-lightbox
     role="dialog"
     aria-modal="true"
@@ -382,63 +389,97 @@ const breadcrumbs = [
 </style>
 
 <script>
-  const initArticleEnhancements = async () => {
+  const initArticleEnhancements = () => {
     const prose = document.querySelector("[data-article-prose]");
     if (!prose) return;
 
-    // 1. Render Mermaid diagrams before wrapping standard code blocks
+    // 1. Replace Mermaid code blocks synchronously BEFORE wrapping standard code blocks,
+    //    then load & render Mermaid asynchronously in an isolated try/catch so a Mermaid
+    //    error never blocks code-copy buttons, TOC scroll-spy, or image lightbox.
     const mermaidBlocks = Array.from(
       prose.querySelectorAll<HTMLPreElement>('pre[data-language="mermaid"]'),
     );
+    const mermaidDiagrams = mermaidBlocks.map((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid-diagram";
+      container.dataset.source = block.textContent ?? "";
+      block.replaceWith(container);
+      return container;
+    });
 
-    if (mermaidBlocks.length > 0) {
-      const { default: mermaid } = await import("mermaid");
-      const diagrams = mermaidBlocks.map((block) => {
-        const container = document.createElement("div");
-        container.className = "mermaid-diagram";
-        container.dataset.source = block.textContent ?? "";
-        block.replaceWith(container);
-        return container;
-      });
-
-      let renderedTheme = "";
-      let rendering = false;
-
-      const renderDiagrams = async () => {
-        const theme = document.documentElement.classList.contains("dark")
-          ? "dark"
-          : "default";
-        if (rendering || theme === renderedTheme) return;
-
-        rendering = true;
-        renderedTheme = theme;
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: "strict",
-          theme,
-        });
-
-        for (const diagram of diagrams) {
-          diagram.removeAttribute("data-processed");
-          diagram.textContent = diagram.dataset.source ?? "";
-        }
-
+    if (mermaidDiagrams.length > 0) {
+      void (async () => {
         try {
-          await mermaid.run({ nodes: diagrams, suppressErrors: false });
-        } finally {
-          rendering = false;
+          const { default: mermaid } = await import("mermaid");
+          let renderedTheme = "";
+          let rendering = false;
+          let pendingRender = false;
+
+          const renderDiagrams = async () => {
+            const theme = document.documentElement.classList.contains("dark")
+              ? "dark"
+              : "default";
+            if (rendering) {
+              pendingRender = true;
+              return;
+            }
+            if (theme === renderedTheme) return;
+
+            rendering = true;
+            pendingRender = false;
+            renderedTheme = theme;
+            mermaid.initialize({
+              startOnLoad: false,
+              securityLevel: "strict",
+              theme,
+            });
+
+            for (const diagram of mermaidDiagrams) {
+              diagram.removeAttribute("data-processed");
+              diagram.textContent = diagram.dataset.source ?? "";
+            }
+
+            try {
+              await mermaid.run({ nodes: mermaidDiagrams, suppressErrors: true });
+            } catch {
+              // Keep raw Mermaid source fallback visible without breaking page scripts
+            } finally {
+              rendering = false;
+              const latestTheme = document.documentElement.classList.contains("dark")
+                ? "dark"
+                : "default";
+              if (pendingRender || latestTheme !== renderedTheme) {
+                pendingRender = false;
+                void renderDiagrams();
+              }
+            }
+          };
+
+          await renderDiagrams();
+
+          new MutationObserver(() => void renderDiagrams()).observe(
+            document.documentElement,
+            { attributes: true, attributeFilter: ["class"] },
+          );
+        } catch {
+          // Restore source text if Mermaid bundle fails to load
+          for (const diagram of mermaidDiagrams) {
+            diagram.textContent = diagram.dataset.source ?? "";
+          }
         }
-      };
-
-      await renderDiagrams();
-
-      new MutationObserver(() => void renderDiagrams()).observe(
-        document.documentElement,
-        { attributes: true, attributeFilter: ["class"] },
-      );
+      })();
     }
 
-    // 2. Enhance code blocks with Editorial header bar + language badge + Copy button
+    // 2. Wrap any raw HTML tables that weren't wrapped at build time
+    prose.querySelectorAll<HTMLTableElement>("table").forEach((tbl) => {
+      if (tbl.parentElement?.classList.contains("table-scroll")) return;
+      const wrap = document.createElement("div");
+      wrap.className = "table-scroll";
+      tbl.parentNode?.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+
+    // 3. Enhance code blocks with Editorial header bar + language badge + Copy button
     const codeBlocks = Array.from(
       prose.querySelectorAll<HTMLPreElement>("pre.astro-code"),
     );
@@ -492,10 +533,11 @@ const breadcrumbs = [
       frame.append(bar, pre);
     });
 
-    // 3. Scroll-spy active highlighting for left TOC rail
+    // 3. Scroll-spy active highlighting for left TOC rail (with gentle sidebar auto-scroll)
     const tocLinks = Array.from(
       document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
     );
+    const sidebar = document.querySelector<HTMLElement>("[data-article-sidebar]");
     if (tocLinks.length > 0) {
       const headingEls = tocLinks
         .map((link) => {
@@ -504,18 +546,45 @@ const breadcrumbs = [
         })
         .filter((el): el is HTMLElement => Boolean(el));
 
+      let activeId = "";
       const setActive = (id: string) => {
+        if (id === activeId) return;
+        activeId = id;
+        let activeLink: HTMLAnchorElement | null = null;
         tocLinks.forEach((link) => {
-          link.classList.toggle(
-            "is-active",
-            link.getAttribute("data-toc-link") === id,
-          );
+          const isMatch = link.getAttribute("data-toc-link") === id;
+          link.classList.toggle("is-active", isMatch);
+          if (isMatch) activeLink = link;
         });
+
+        if (
+          activeLink &&
+          sidebar &&
+          window.innerWidth >= 1024 &&
+          sidebar.scrollHeight > sidebar.clientHeight
+        ) {
+          const sbRect = sidebar.getBoundingClientRect();
+          const lkRect = (activeLink as HTMLElement).getBoundingClientRect();
+          const pad = 28;
+          if (lkRect.top < sbRect.top + pad) {
+            sidebar.scrollTop -= sbRect.top + pad - lkRect.top;
+          } else if (lkRect.bottom > sbRect.bottom - pad) {
+            sidebar.scrollTop += lkRect.bottom - (sbRect.bottom - pad);
+          }
+        }
       };
 
       const updateOnScroll = () => {
+        if (!headingEls.length) return;
+        const atBottom =
+          window.scrollY + window.innerHeight >=
+          document.documentElement.scrollHeight - 24;
+        if (atBottom) {
+          setActive(headingEls[headingEls.length - 1].id);
+          return;
+        }
         const offset = 150;
-        let current = headingEls[0]?.id ?? "";
+        let current = headingEls[0].id;
         for (const h of headingEls) {
           if (h.getBoundingClientRect().top <= offset) {
             current = h.id;

@@ -51,6 +51,7 @@ export function initTuiAquariumLoader(): void {
   let lastFrame: number | null = null;
   let world: unknown = null;
   let openedAt = 0;
+  let swallowClickUntil = 0;
   let moveAnchor: { x: number; y: number; at: number } | null = null;
   let lastPointer = { x: 0, y: 0 };
 
@@ -188,8 +189,17 @@ export function initTuiAquariumLoader(): void {
     if (e.type === "keydown") {
       e.preventDefault();
       e.stopPropagation();
+    } else if (e.type === "pointerdown" || e.type === "touchstart") {
+      swallowClickUntil = performance.now() + 450;
     }
     closeAquarium();
+  };
+
+  const onCaptureClick = (e: MouseEvent) => {
+    if (active || performance.now() < swallowClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   };
 
   const onVisibility = () => {
@@ -219,6 +229,7 @@ export function initTuiAquariumLoader(): void {
   window.addEventListener("pointerdown", onImmediateInput, { passive: true });
   window.addEventListener("wheel", onImmediateInput, { passive: true });
   window.addEventListener("touchstart", onImmediateInput, { passive: true });
+  window.addEventListener("click", onCaptureClick, true);
   window.addEventListener(
     "scroll",
     () => {

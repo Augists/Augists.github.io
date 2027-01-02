@@ -145,13 +145,14 @@ const mobileTuiProb = siteConfig.uiRollout.mobileTuiProbability;
           } else {
             const navEntry = performance.getEntriesByType?.("navigation")?.[0];
             const isReload = navEntry && navEntry.type === "reload";
+            const isBackForward = navEntry && navEntry.type === "back_forward";
             const pinned = sessionStorage.getItem("augists_ui_pinned") === "1";
             const sameOriginNav =
               !isReload &&
               Boolean(document.referrer) &&
               document.referrer.startsWith(window.location.origin);
 
-            if (pinned || sameOriginNav) {
+            if (pinned || isBackForward || sameOriginNav) {
               const cached = sessionStorage.getItem("augists_ui");
               if (cached === "tui" || cached === "classic") ui = cached;
             }

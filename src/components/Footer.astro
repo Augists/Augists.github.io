@@ -6,10 +6,10 @@ const year = new Date().getFullYear();
 
 <footer class="editorial-rule mt-12 border-t-[1.5px] py-8 text-muted">
   <div class="editorial-wrap flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs tracking-wide select-none">
+    <div class="relative flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs tracking-wide select-none">
       <span>© {year} {siteConfig.author.toUpperCase()}</span>
       <span class="opacity-40">·</span>
-      <div class="powered-by group relative">
+      <div class="powered-by group sm:relative">
         <p class="flex items-center gap-1">
           POWERED BY
           <a
@@ -28,10 +28,10 @@ const year = new Date().getFullYear();
           </span>
         </p>
         <div
-          class="powered-by-popup pointer-events-none invisible absolute left-0 bottom-full pb-3 opacity-0 transition-all duration-150 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100 sm:right-0 sm:left-auto"
+          class="powered-by-popup pointer-events-none invisible absolute left-0 bottom-full w-max max-w-[calc(100vw-2.5rem)] pb-3 opacity-0 transition-all duration-150 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100 sm:right-0 sm:left-auto"
         >
           <div
-            class="editorial-rule-soft flex max-w-[calc(100vw-2.5rem)] flex-wrap justify-start gap-x-2.5 gap-y-1 border bg-surface px-3.5 py-2 font-mono text-xs text-foreground shadow-sm sm:justify-end"
+            class="editorial-rule-soft flex flex-wrap justify-start gap-x-2.5 gap-y-1 border bg-surface px-3.5 py-2 font-mono text-xs text-foreground shadow-sm sm:justify-end"
           >
             <a href="https://ryze.pages.dev" target="_blank" rel="noopener noreferrer" class="hover:text-accent whitespace-nowrap">Ryze</a>
             <span class="opacity-30">·</span>

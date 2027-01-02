@@ -239,6 +239,8 @@ html[data-ui="tui"] .btn-cobalt,
 html[data-ui="tui"] .btn-outline,
 html[data-ui="tui"] .editorial-pill,
 html[data-ui="tui"] .cover-card,
+html[data-ui="tui"] .code-copy-btn,
+html[data-ui="tui"] .markdown :not(pre) > code,
 html[data-ui="tui"] input[type="email"],
 html[data-ui="tui"] .rounded-full {
   border-radius: 0 !important;
@@ -429,6 +431,16 @@ html[data-ui="tui"] .code-frame {
 html[data-ui="tui"] .code-frame-bar {
   background: var(--tui-surface-2);
   border-bottom-color: var(--tui-border);
+}
+
+html[data-ui="tui"] .astro-code,
+html[data-ui="tui"] .astro-code span {
+  background-color: var(--tui-canvas) !important;
+}
+
+html[data-ui="tui"] .table-scroll {
+  border-color: var(--tui-border);
+  background: var(--tui-surface);
 }
 
 html[data-ui="tui"] .toc-link.is-active {
@@ -896,6 +908,7 @@ html[data-ui="tui"] .tui-kbd-cursor {
   text-align: left;
 }
 .tui-year-row:hover { background: var(--tui-surface-2); }
+.tui-year-row.active { background: var(--tui-accent-bg); border-color: var(--t-blue); color: var(--t-blue); font-weight: 700; }
 .tui-year-row.cursor { background: var(--tui-accent-bg); border-color: var(--t-amber); }
 .tui-year-fill { color: var(--t-blue); overflow: hidden; white-space: nowrap; }
 .tui-year-empty { color: var(--tui-border); }
@@ -1350,6 +1363,7 @@ html[data-ui="tui"] .tui-kbd-cursor {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   padding-bottom: 10px;
   margin-bottom: 12px;
   border-bottom: 1px solid var(--tui-border);

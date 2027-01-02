@@ -363,6 +363,19 @@
       margin-bottom: 0;
     }
 
+    /* Hexo Centered Pull-Quote ({% cq %}) */
+    blockquote.hexo-cq {
+      border-left: 1px solid var(--line-soft);
+      border-top: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      text-align: center;
+      padding: 1.4rem 1.75rem;
+      font-style: italic;
+    }
+    blockquote.hexo-cq::before {
+      display: none;
+    }
+
     /* Semantic Callout Blocks */
     .note-block {
       margin: 1.65rem 0;
@@ -573,6 +586,19 @@
     }
 
     /* Editorial Data Tables */
+    .table-scroll {
+      margin: 2rem 0;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line-soft);
+      background-color: var(--surface);
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-scroll table {
+      margin: 0;
+      border: none;
+      background-color: transparent;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -580,13 +606,6 @@
       font-size: 0.92rem;
       border: 1px solid var(--line-soft);
       background-color: var(--surface);
-    }
-    @media (max-width: 1024px) {
-      table {
-        display: block;
-        max-width: 100%;
-        overflow-x: auto;
-      }
     }
     thead {
       background-color: var(--surface-subtle);

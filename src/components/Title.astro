@@ -7,9 +7,11 @@ interface Props {
   frontmatter: BlogType["data"];
   readTime?: number;
   slug: string;
+  sourcePath?: string;
 }
 
-const { frontmatter, readTime, slug } = Astro.props;
+const { frontmatter, readTime, slug, sourcePath } = Astro.props;
+const editPath = sourcePath || `${slug}.md`;
 const tags: string[] = Array.isArray(frontmatter.tags) ? frontmatter.tags : [];
 const minutes = readTime ?? "";
 const dateFormatted = formatIsoDate(frontmatter.date);
@@ -69,7 +71,7 @@ const updatedIso = frontmatter.updated?.toISOString();
     {
       frontmatter.editable && (
         <a
-          href={`https://github.com/Augists/Augists.github.io/edit/astro/src/content/posts/${slug}.md`}
+          href={`https://github.com/Augists/Augists.github.io/edit/astro/src/content/posts/${editPath}`}
           target="_blank"
           rel="noopener noreferrer"
           class="editorial-pill text-[0.72rem]"

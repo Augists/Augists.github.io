@@ -8,6 +8,7 @@ import remarkHexoNote from "./src/utils/remark-hexo-note.js";
 import remarkNormalizeCodeLang from "./src/utils/remark-normalize-code-lang.js";
 import remarkDemoteH1 from "./src/utils/remark-demote-h1.js";
 import rehypeOptimizeImages from "./src/utils/rehype-optimize-images.js";
+import rehypeWrapTables from "./src/utils/rehype-wrap-tables.js";
 import {
   buildSitemapLastmodMap,
   shouldIncludeInSitemap,
@@ -50,7 +51,7 @@ export default defineConfig({
       remarkHexoNote,
       remarkDemoteH1,
     ],
-    rehypePlugins: [rehypeKatex, rehypeOptimizeImages],
+    rehypePlugins: [rehypeKatex, rehypeOptimizeImages, rehypeWrapTables],
     shikiConfig: {
       defaultColor: false,
       themes: {
